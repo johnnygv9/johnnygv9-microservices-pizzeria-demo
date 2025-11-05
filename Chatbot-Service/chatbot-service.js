@@ -1,7 +1,7 @@
-const GoogleGenAI = require("@google/genai").GoogleGenai;
+const GoogleGenAI = require("@google/genai").GoogleGenAI;
 
 const genai = new GoogleGenAI({
-    apiKey: process.env.GOOGLE_GENAI_API_KEY,
+    apiKey: process.env.GEMINI_API_KEY,
 });
 
 const sessions = new Map();
@@ -53,17 +53,22 @@ module.exports = {
     name: "chatbot-service",
     actions: {
         async getResponse(ctx) {
+            const { message } = ctx.params;
+            let chat;
             if (!sessions.has(ctx.meta.sessionID)) {
-                const chat = await createChat();
+                chat = await createChat();
                 sessions.set(ctx.meta.sessionID, chat);
+            } else {
+                chat = sessions.get(ctx.meta.sessionID);
             }
             const response = await chat.sendMessage({
-                message: ctx.message,
+                message: message,
             })
 
             const json = JSON.parse(response.text.replace("json", " ").replaceAll("`", " ").trim());
 
             const answer = json.message;
+            console.log("Chatbot response:", json);
             return answer;
         },
     },

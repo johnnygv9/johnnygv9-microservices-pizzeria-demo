@@ -10,8 +10,8 @@ const broker = new ServiceBroker({
 
 (async () => {
   try {
-    const mod = await import("./chatbot-service.js");
-    broker.createService(mod);
+    const service = require("./chatbot-service.js");
+    broker.createService(service);
 
     await broker.start();
     broker.logger.info("Chatbot-service started successfully!");

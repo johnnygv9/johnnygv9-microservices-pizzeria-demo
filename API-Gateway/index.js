@@ -1,0 +1,39 @@
+const {ServiceBroker} = require("moleculer");
+const ApiService = require("moleculer-web");
+
+
+
+const broker = new ServiceBroker({
+  nodeID: "api-gateway",
+  transporter: "TCP"
+});
+
+broker.createService({
+  name: "api",
+  mixins: [ApiService],
+  settings: {
+    port: 3000,
+    routes: [
+      {
+        path: "/api",
+        cors: {   // For Browser to not throw CORS errors
+          origin: "*",                
+          methods: ["GET", "OPTIONS", "POST"],
+          allowedHeaders: ["Content-Type", "Authorization"],
+        },
+        whiteList: [
+          "chatbot-service.getResponse"
+        ],
+
+        aliases: {
+            "POST /chatbot": "chatbot-service.getResponse"
+        }
+      }
+  ]
+}},);
+
+broker.start()
+  .then(() => {
+    broker.logger.info("API Gateway started on http://localhost:3000/api");
+  })
+  .catch(err => console.error("Error starting API Gateway:", err));

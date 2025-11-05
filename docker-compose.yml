@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: ./API-Gateway
+    ports:
+      - "3000:3000"
+  chatbot-service:
+    build:
+      context: ./Chatbot-Service
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./Chatbot-Service/.env

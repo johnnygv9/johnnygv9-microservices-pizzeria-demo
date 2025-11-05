@@ -51,15 +51,8 @@ async function handleOutgoingMessage(e) {
   messageInput.dispatchEvent(new Event("input"));
   fileUploadWrapper.classList.remove("file-uploaded");
 
-  let response;
-  try {
-    response = await post("/chatbot", { message: userData.message });
-  } catch (error) {
-    console.error("Error fetching chatbot response:", error);
-    response = { answer: "Entschuldigung, es gab ein Problem bei der Verarbeitung Ihrer Anfrage." };
-  }
+  // add user message to chat body first
 
-  // Create and display user message
   const messageContent = `<div class="message-text"></div>
                           ${userData.file.data ? `<img src="data:${userData.file.mime_type};base64,${userData.file.data}" class="attachment" />` : ""}`;
   const outgoingMessageDiv = createMessageElement(messageContent, "user-message");
@@ -67,10 +60,23 @@ async function handleOutgoingMessage(e) {
   chatBody.appendChild(outgoingMessageDiv);
   chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
 
-  const messageElement = createMessageElement(`<div class="message-text"></div>`, "bot-message");
-  messageElement.querySelector(".message-text").innerText = response.answer;
-  chatBody.appendChild(messageElement);
-  chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+  let response;
+
+  // send user message to chatbot API
+  const message = userData.message;
+
+    // use .then for handling the promise
+    response = await post("/chatbot", { message })
+    .then((response) => {
+      const messageElement = createMessageElement(`<div class="message-text"></div>`, "bot-message");
+      messageElement.querySelector(".message-text").innerText = response;
+      chatBody.appendChild(messageElement);
+      chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+    })
+    .catch((error) => {
+      console.error("Error fetching chatbot response:", error);
+      response = { answer: "Entschuldigung, es gab ein Problem bei der Verarbeitung Ihrer Anfrage." };
+    });
 
 };
 // Adjust input field height dynamically
