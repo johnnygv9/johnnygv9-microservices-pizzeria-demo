@@ -11,6 +11,7 @@
   "description": "",
   "dependencies": {
     "@google/genai": "^1.28.0",
+    "jaeger-client": "^3.19.0",
     "moleculer": "^0.14.35"
   }
 }

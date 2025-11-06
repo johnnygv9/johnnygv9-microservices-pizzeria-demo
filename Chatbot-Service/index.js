@@ -5,6 +5,24 @@ const ServiceBroker = Moleculer.ServiceBroker;
 const broker = new ServiceBroker({
   nodeID: "chatbot-service",
   transporter: "TCP",
+  logger: true,
+  tracing: {
+    enabled: true,
+    exporter: {
+      type: "Jaeger",
+      options: {
+        host: "jaeger", // use docker service name if running via docker-compose
+        port: 6832,
+        sampler: {
+          type: "Const",
+          options: {}
+        },
+        defaultTags: {
+          service: process.env.SERVICE_NAME || "chatbot-service"
+        }
+      }
+    }
+  }
 });
 
 
