@@ -9,6 +9,10 @@ const closeChatbot = document.querySelector("#close-chatbot");
 
 const API_BASE = 'http://localhost:3000/api';
 
+if (!localStorage.sessionID) {
+  localStorage.sessionID = crypto.randomUUID();
+}
+
 async function post(path, body){
   const res = await fetch(API_BASE + path, {
     method: 'POST',
@@ -64,9 +68,10 @@ async function handleOutgoingMessage(e) {
 
   // send user message to chatbot API
   const message = userData.message;
+  const sessionID = localStorage.sessionID;
 
     // use .then for handling the promise
-    response = await post("/chatbot", { message })
+    response = await post("/chatbot", { message, sessionID })
     .then((response) => {
       const messageElement = createMessageElement(`<div class="message-text"></div>`, "bot-message");
       messageElement.querySelector(".message-text").innerText = response;

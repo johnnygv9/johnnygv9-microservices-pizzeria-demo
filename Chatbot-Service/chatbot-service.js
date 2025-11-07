@@ -32,6 +32,11 @@ const chatBotFirstResponse = `{
                                     "message": "Alles klar, ich bin ein echter Italiener!"
                                 }`;
 
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function createChat() {
     return genai.chats.create({
         model: "gemini-2.5-flash",
@@ -48,18 +53,19 @@ function createChat() {
     });
 }
 
+const counter = 0;
 
 module.exports = {
     name: "chatbot-service",
     actions: {
         async getResponse(ctx) {
-            const { message } = ctx.params;
+            const { message, sessionID } = ctx.params;
             let chat;
-            if (!sessions.has(ctx.meta.sessionID)) {
+            if (!sessions.has(sessionID)) {
                 chat = await createChat();
-                sessions.set(ctx.meta.sessionID, chat);
+                sessions.set(sessionID, chat);
             } else {
-                chat = sessions.get(ctx.meta.sessionID);
+                chat = sessions.get(sessionID);
             }
             const response = await chat.sendMessage({
                 message: message,
@@ -69,6 +75,11 @@ module.exports = {
 
             const answer = json.message;
             console.log("Chatbot response:", json);
+            
+            if(counter % 3 === 0) {
+                await sleep(3000);
+            } 
+            counter++;
             return answer;
         },
     },
