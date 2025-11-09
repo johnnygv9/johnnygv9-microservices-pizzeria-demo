@@ -1,6 +1,6 @@
-const Moleculer = require("moleculer")
+import { ServiceBroker as _ServiceBroker } from "moleculer";
 
-const ServiceBroker = Moleculer.ServiceBroker;
+const ServiceBroker = _ServiceBroker;
 
 const broker = new ServiceBroker({
   nodeID: "chatbot-service",
@@ -28,7 +28,7 @@ const broker = new ServiceBroker({
 
 (async () => {
   try {
-    const service = require("./chatbot-service.js");
+    const service = await import("./chatbot-service.js");
     broker.createService(service);
 
     await broker.start();

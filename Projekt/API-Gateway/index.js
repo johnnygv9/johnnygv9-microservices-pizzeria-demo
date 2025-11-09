@@ -1,5 +1,5 @@
-const {ServiceBroker} = require("moleculer");
-const ApiService = require("moleculer-web");
+import { ServiceBroker } from "moleculer";
+import ApiService from "moleculer-web";
 
 
 
@@ -40,11 +40,13 @@ broker.createService({
           allowedHeaders: ["Content-Type", "Authorization"],
         },
         whiteList: [
-          "chatbot-service.getResponse"
+          "chatbot-service.getResponse",
+          "menu-service.getMenu"
         ],
 
         aliases: {
-            "POST /chatbot": "chatbot-service.getResponse"
+            "POST /chatbot": "chatbot-service.getResponse",
+            "GET /menu": "menu-service.getMenu"
         }
       }
   ]

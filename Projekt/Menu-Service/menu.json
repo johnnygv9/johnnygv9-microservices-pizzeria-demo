@@ -1,0 +1,107 @@
+{
+    "drinks":[{
+        "item": "cola",
+        "type": "drink",
+        "alcohol": false,
+        "price": 2.5
+    },
+    {
+        "item": "fanta",
+        "type": "drink",
+        "alcohol": false,
+        "price": 2.5
+    },
+    { 
+        "item": "espresso",
+        "type": "drink",
+        "alcohol": false,
+        "price": 1.8 },
+    { 
+        "item": "cappuccino", 
+        "type": "drink",
+        "alcohol": false,
+        "price": 2.8, 
+        "allergens": ["G"] 
+    }],
+    "dishes": {
+        "pizza": [
+        {
+          "item": "margherita",
+          "type": "dish",
+          "ingredients": ["tomato sauce", "mozzarella", "basil"],
+          "price": 9.0,
+          "allergens": ["A", "G"]
+        },
+        {
+          "item": "salami",
+          "type": "dish",
+          "ingredients": ["tomato sauce", "mozzarella", "salami"],
+          "price": 12.0,
+          "allergens": ["A", "G"]
+        },
+        {
+          "item": "vegetarian",
+          "type": "dish",
+          "ingredients": ["mozzarella", "zucchini", "bell pepper", "onion"],
+          "price": 13.0,
+          "allergens": ["A", "G"]
+        },
+        {
+          "item": "käse",
+          "type": "dish",
+          "ingredients": ["mozzarella", "gorgonzola", "parmesan", "emmental"],
+          "price": 14.0,
+          "allergens": ["A", "G"]
+        }
+      ],
+      "pasta": [
+        {
+          "item": "napoli",
+          "type": "dish",
+          "ingredients": ["spaghetti", "tomato sauce", "basil"],
+          "price": 8.0,
+          "allergens": ["A"]
+        },
+        {
+          "item": "carbonara",
+          "type": "dish",
+          "ingredients": ["spaghetti", "cream", "egg", "bacon"],
+          "price": 14.0,
+          "allergens": ["A", "C", "G"]
+        },
+        {
+          "item": "pesto",
+          "type": "dish",
+          "ingredients": ["tagliatelle", "basil pesto", "parmesan"],
+          "price": 12.5,
+          "allergens": ["A", "G", "H"]
+        },
+        {
+          "item": "lasagna",
+          "type": "dish",
+          "ingredients": ["pasta sheets", "beef", "béchamel", "cheese"],
+          "price": 13.5,
+          "allergens": ["A", "C", "G"]
+        }],
+        "desserts": [{
+            "item": "tiramisu",
+            "type": "dessert",
+            "ingredients": ["mascarpone", "coffee", "biscuits", "cocoa"],
+            "price": 6.5,
+            "allergens": ["A", "C", "G"]
+        },
+        {
+            "item": "panna cotta",
+            "type": "dessert",
+            "ingredients": ["cream", "vanilla", "berry sauce"],
+            "price": 6.0,
+            "allergens": ["G"]
+        }]
+    },
+    "allergenes": {
+    "A": "Glutenhaltiges Getreide",
+    "C": "Eier",
+    "G": "Milch/Laktose",
+    "H": "Nüsse"
+  }
+}
