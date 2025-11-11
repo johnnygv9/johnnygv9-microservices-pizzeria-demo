@@ -1,39 +1,58 @@
 import { GoogleGenAI } from "@google/genai";
 
+// Simulate latency for testing purposes
+const simulateLatency = false;
+let counter = 0;
+
 const genai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
 });
 
 const sessions = new Map();
 
-let menuContents;
+
+
 
 const chatBotFirstResponse = `{
-                                    "toAdd": "[]",
-                                    "toDelete": "[]",
-                                    "orderConfirmed": false,
-                                    "totalPrice": 0,
-                                    "message": "Alles klar, ich bin ein echter Italiener!"
-                                }`;
+  "toAdd": [],
+  "toDelete": [],
+  "orderConfirmed": "false",
+  "message": "Alles klar, ich bin in allen Sprachen verfügbar!"
+}`;
+
 
 
 function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  if (simulateLatency) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  } else {
+    return Promise.resolve();
+  }
 }
 
-function createChat(menuContent) {
-    const contextWithMenu = `Agiere bitte als Chatbot für Luigi's Pizza & Pastaria. Benutze dieses menü: ${menuContent}
-                                Antworte außerdem in diesem Format: 
+function safeParseJSON(text) {
+  try {
+    const cleaned = text.replace(/```json|```/g, "").trim();
+    return JSON.parse(cleaned);
+  } catch (err) {
+    console.error("JSON parse error:", err);
+    return { message: "Entschuldigung, ich konnte das gerade nicht verstehen." };
+  }
+}
+
+
+function createChat(contextItems) {
+    const contextWithMenu = `Agiere bitte als Chatbot für Luigi's Pizza & Pastaria. Benutze diesen Kontext: 
+                                ${contextItems}
+                                Antworte in diesem JSON Format: 
                                 {
-                                    "toAdd": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_ADD_TO_ORDER",
-                                    "toDelete": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_DELETE_FROM_ORDER",
+                                    "toAdd": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_ADD_TO_ORDER" + quantity: NUMBER_OF_ITEMS,
+                                    "toDelete": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_DELETE_FROM_ORDER" + quantity: NUMBER_OF_ITEMS,
                                     "orderConfirmed": "STATUS_OF_THE_ORDER",
-                                    "totalPrice": THE_TOTAL_PRICE_SO_FAR,
                                     "message": ""
                                 }
                                 und filtere was der Kunde zur Bestellung hinzufügen, bzw entfernen möchte. 
-                                Schreibe das JSON Object aus dem menu in "toAdd:", oder "toDelete".
-                                Falls das gleiche Object mehrmals hinzugefügt, oder gelöscht werden muss, schreibe es genauso oft in "toAdd", bzw "toDelete".`;
+                                Schreibe das JSON Object aus dem menu in "toAdd:", oder "toDelete", mit zusätzlicher Angabe der Menge (quantity) - in From eines neuen key value pair.`;
     
     return genai.chats.create({
         model: "gemini-2.5-flash",
@@ -50,19 +69,41 @@ function createChat(menuContent) {
     });
 }
 
-let counter = 0;
+
+async function fetchContext(broker, sessionID) {
+    const menu = await getMenuContents(broker);
+    const cart = await getCartContents(broker, sessionID);
+
+    console.log(JSON.stringify({ menu, cart }));
+    return { currentMenu:menu, inCart:cart };
+}
+
+async function getCartContents(broker, sessionID) {
+    let cartContents;
+    const ID = sessionID;
+    try {
+        // Call the order service through Moleculer broker
+        cartContents = await broker.call("order-service.get_order", ID);
+    } catch (error) {
+        console.error("Error fetching cart contents:", error);
+        // Fallback to hardcoded cart content
+        cartContents = `Es scheint leider ein Problem mit dem Bestell-Service zu geben. Bitte versuche es später erneut.`;
+    }
+
+    return cartContents;
+}
 
 async function getMenuContents(broker) {
-    if (!menuContents) {
-        try {
-            // Call the menu service through Moleculer broker
-            menuContents = await broker.call("menu-service.getMenu");
-        } catch (error) {
-            console.error("Error fetching menu:", error);
-            // Fallback to hardcoded menu
-            menuContents = `Es scheint leider ein Problem mit dem Menü-Service zu geben. Bitte versuche es später erneut.`;
-        }
+    let menuContents;
+    try {
+        // Call the menu service through Moleculer broker
+        menuContents = await broker.call("menu-service.getMenu");
+    } catch (error) {
+        console.error("Error fetching menu:", error);
+        // Fallback to hardcoded menu
+        menuContents = `Es scheint leider ein Problem mit dem Menü-Service zu geben. Bitte versuche es später erneut.`;
     }
+    
     return menuContents;
 }
 
@@ -72,20 +113,21 @@ export const actions = {
         const { message, sessionID } = ctx.params;
         
         // Get menu contents
-        const currentMenuContents = await getMenuContents(ctx.broker);
+        const contextItems = await fetchContext(ctx.broker, sessionID);
         
         let chat;
         if (!sessions.has(sessionID)) {
-            chat = await createChat(currentMenuContents);
+            chat = await createChat(contextItems);
             sessions.set(sessionID, chat);
         } else {
             chat = sessions.get(sessionID);
         }
         const response = await chat.sendMessage({
-            message: message,
+            message: `${message} 
+            Kontext: ${JSON.stringify(contextItems)}` 
         });
 
-        const json = JSON.parse(response.text.replace("json", " ").replaceAll("`", " ").trim());
+        const json = safeParseJSON(response.text);
 
         const answer = json.message;
         console.log("Chatbot response:", json);

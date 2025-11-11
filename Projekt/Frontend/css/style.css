@@ -24,7 +24,7 @@ header h1 {
   font-weight: 800;
 }
 
-.cart-btn {
+#cart-btn {
   background-color: #8bc34a;
   color: black;
   border: none;
@@ -36,7 +36,7 @@ header h1 {
   transition: background-color 0.2s;
 }
 
-.cart-btn:hover {
+#cart-btn:hover {
   background-color: #7cb342;
 }
 

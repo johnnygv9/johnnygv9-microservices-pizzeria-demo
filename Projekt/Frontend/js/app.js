@@ -4,6 +4,7 @@ const sendMessage = document.querySelector("#send-message");
 const chatbotToggler = document.querySelector("#chatbot-toggler");
 const closeChatbot = document.querySelector("#close-chatbot");
 const menuDisplay = document.getElementById("menu");
+const cartButton = document.getElementById("cart-btn");
 
 const API_BASE = 'http://localhost:3000/api';
 
@@ -17,11 +18,21 @@ async function post(path, body){
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
+  console.log(res);
   return res.json();
 }
 
 async function get(path){
   const res = await fetch(API_BASE + path);
+  return res.json();
+}
+
+async function put(path, body){
+  const res = await fetch(API_BASE + path, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
   return res.json();
 }
 
@@ -63,25 +74,26 @@ function createCartControls(item, container) {
 
   addButton.addEventListener('click', async () => {
     const qty = parseInt(quantityInput.value, 10) || 1;
-    const body = {
+    const data = {
         ... item, 
         quantity: qty
-    }
+    };
+    const id = localStorage.sessionID;
+    let res;
     try {
-      const res = await post('/cart', JSON.stringify(body));
-      if (!res.ok) throw new Error(`Server error: ${res.status}`);
-
-      addButton.textContent = '✓ Added!';
-      addButton.disabled = true;
-      setTimeout(() => {
-        addButton.textContent = 'Add';
-        addButton.disabled = false;
-      }, 1200);
+       res = await post('/order', { id, data });
     } catch (err) {
       console.error('Error adding to cart:', err);
       addButton.textContent = 'Error';
       setTimeout(() => (addButton.textContent = 'Add'), 1500);
     }
+    console.log('Add to cart response:', res);
+    addButton.textContent = '✓ Added!';
+    addButton.disabled = true;
+    setTimeout(() => {
+    addButton.textContent = 'Add';
+    addButton.disabled = false;
+    }, 1200)
   });
 
   controls.appendChild(quantityInput);
@@ -197,6 +209,9 @@ messageInput.addEventListener("keydown", (e) => {
   }
 });
 
+cartButton.addEventListener("click", function() {
+  window.location.href = "cart.html";  // navigates to cart.html
+});
 sendMessage.addEventListener("click", (e) => handleOutgoingMessage(e));
 closeChatbot.addEventListener("click", () => document.body.classList.remove("show-chatbot"));
 chatbotToggler.addEventListener("click", () => document.body.classList.toggle("show-chatbot"));

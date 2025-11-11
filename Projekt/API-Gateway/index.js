@@ -42,19 +42,26 @@ broker.createService({
         path: "/api",
         cors: {   // For Browser to not throw CORS errors
           origin: "*",                
-          methods: ["GET", "OPTIONS", "POST"],
-          allowedHeaders: ["Content-Type", "Authorization"],
+          methods: ["GET", "OPTIONS", "POST", "PUT"],
+          allowedHeaders: ["*"],
+          credentials: false
         },
         whiteList: [
           "chatbot-service.getResponse",
           "menu-service.getMenu",
-          "order-service.createOrder"
+          "order-service.update_order",
+          "order-service.get_order",
+          "order-service.delete_order",
+          "order-service.finish_order",
+          "order-service.calculate"
         ],
 
         aliases: {
             "POST /chatbot": "chatbot-service.getResponse",
             "GET /menu": "menu-service.getMenu",
-            "POST /order":"order-service.createOrder"
+            "POST /order": "order-service.update_order",
+            "POST /cart": "order-service.get_order",
+
         }
       }
   ]

@@ -24,47 +24,35 @@ const broker = new ServiceBroker({
 });
 
 // In-Memory Speicher (Beispiel)
-const orders = {};
+const orders = [];
 
 broker.createService({
   name: "order-service",
 
   actions: {
 
-    // Bestellung abrufen
-    get_order: {
-      params: {
-        id: "string"
+    get_order(ctx) {
+      const { id } = ctx.params;
+      const order = orders.find(order => order.id === id);
+      console.log("Fetching order for ID:", id, "->", order);
+      return order;
       },
-      handler(ctx) {
-        const { id } = ctx.params;
-        if (!orders[id]) {
-          throw new Error(`Order with ID ${id} not found`);
-        }
-        return orders[id];
-      }
-    },
 
     // Bestellung anlegen oder aktualisieren
-    update_order: {
-      params: {
-        id: "string",
-        data: "object"
-      },
-      handler(ctx) {
-        const { id, data } = ctx.params;
-        orders[id] = { ...orders[id], ...data, status: orders[id]?.status || "open" };
-        return orders[id];
+    update_order(ctx) {
+      const { id, data } = ctx.params;
+      if (!orders.find(order => order.id === id)) {
+        orders.push({id: id, items: []});
       }
+      orders.find(order => order.id === id).items.push(data);
+      console.log("Updated order for ID:", id, "->", orders.find(order => order.id === id));
+      // orders[id] = { ...orders[id], ...data, status: orders[id]?.status || "open" };
+      return orders.find(order => order.id === id);
     },
 
     // Bestellung löschen
-    delete_order: {
-      params: {
-        id: "string"
-      },
-      handler(ctx) {
-        const { id } = ctx.params;
+    delete_order(ctx) {
+      const { id } = ctx.params;
         if (!orders[id]) {
           throw new Error(`Order with ID ${id} not found`);
         }
@@ -74,27 +62,17 @@ broker.createService({
     },
 
     // Bestellung abschließen
-    finish_order: {
-      params: {
-        id: "string"
-      },
-      handler(ctx) {
+    finish_order(ctx) {
         const { id } = ctx.params;
         if (!orders[id]) {
           throw new Error(`Order with ID ${id} not found`);
         }
         orders[id].status = "finished";
         return orders[id];
-      }
-    },
+      },
 
     // Preis berechnen (Beispiel: items: [{ price, qty }])
-    calculate: {
-      params: {
-        id: "string",
-        data: "object"
-      },
-      handler(ctx) {
+    calculate(ctx) {
         const { id, data } = ctx.params;
         const { items } = data;
 
@@ -107,8 +85,6 @@ broker.createService({
 
         return { id, total };
       }
-    }
-  }
 });
 
 broker.start()
