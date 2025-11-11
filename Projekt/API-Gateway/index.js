@@ -1,8 +1,6 @@
 import { ServiceBroker } from "moleculer";
 import ApiService from "moleculer-web";
 
-
-
 const broker = new ServiceBroker({
   nodeID: "api-gateway",
   transporter: "TCP",
@@ -41,12 +39,14 @@ broker.createService({
         },
         whiteList: [
           "chatbot-service.getResponse",
-          "menu-service.getMenu"
+          "menu-service.getMenu",
+          "order-service.createOrder"
         ],
 
         aliases: {
             "POST /chatbot": "chatbot-service.getResponse",
-            "GET /menu": "menu-service.getMenu"
+            "GET /menu": "menu-service.getMenu",
+            "POST /order":"order-service.createOrder"
         }
       }
   ]

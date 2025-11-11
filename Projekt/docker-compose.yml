@@ -28,3 +28,10 @@ services:
       context: ./Menu-Service
     ports:
       - "5000:5000"
+  order-service:
+    build:
+      context: ./Order-Service
+    ports:
+      - "6000:6000"
+    networks:
+      - molecular-net
