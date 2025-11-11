@@ -1,16 +1,193 @@
-/* Importing Google Fonts - Inter */
-@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "Inter", sans-serif;
 }
+
 body {
-  width: 100%;
-  min-height: 100vh;
-  background: linear-gradient(#EEEEFF, #C8C7FF);
+  font-family: 'Arial', sans-serif;
+  background-color: #e35c5c;
 }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #e35c5c;
+  padding: 1.5rem 2rem;
+  color: black;
+}
+
+header h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.cart-btn {
+  background-color: #8bc34a;
+  color: black;
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cart-btn:hover {
+  background-color: #7cb342;
+}
+
+main {
+  display: flex;
+  /* allow the main area to grow when content is longer than the viewport
+     so background images on children keep covering the full content height */
+  min-height: calc(100vh - 90px);
+}
+
+.menu-bg {
+  flex: 1;
+  background-image: url('../resources/images.jpg'); /* menu background */
+  background-size: cover;
+  background-position: center;
+  /* ensure the menu background grows with its content */
+  min-height: 100%;
+}
+
+.pizza-img {
+  /* make the pizza column narrower than the menu so it sits neatly behind the chatbox */
+  flex: 0 0 36%;
+  min-width: 240px;
+  background-image: url('../resources/DSC06470.jpg'); /* pizza image */
+  background-size: cover;
+  background-position: center;
+  transition: flex-basis 160ms ease, min-width 160ms ease;
+}
+
+/* ----- Menu layout & content styles ----- */
+/* wrapper for rendered menu content */
+#menu {
+  padding: 36px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.menu-section {
+  padding: 22px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.menu-section:last-child {
+  border-bottom: none;
+}
+
+.menu-section > h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.6rem;
+  color: #1f1f1f;
+  letter-spacing: 0.01rem;
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .menu-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+.menu-item {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 12px 14px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(18, 18, 18, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.menu-item strong {
+  display: block;
+  font-size: 1.02rem;
+  margin: 0; /* reset, we'll rely on flex spacing */
+  color: #111;
+}
+.menu-item small {
+  color: #666;
+  font-size: 0.92rem;
+  display: block;
+  margin-top: 6px;
+  flex-basis: 100%;
+}
+
+/* helper for price text if JS inserts a .price span */
+.menu-item .price {
+  font-weight: 700;
+  color: #111;
+  margin-left: 8px;
+}
+
+/* Add-to-cart button styles */
+.menu-item .add-to-cart {
+  margin-left: auto; /* push button to the far right */
+  background: #8bc34a;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(139,195,74,0.14);
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+}
+.menu-item .add-to-cart:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(139,195,74,0.16);
+}
+.menu-item .add-to-cart:active {
+  transform: translateY(0);
+}
+.menu-item .add-to-cart.small {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
+/* ensure the button stacks nicely on very narrow screens */
+@media (max-width: 420px) {
+  .menu-item { gap: 8px; }
+  .menu-item .add-to-cart { margin-left: 0; width: 100%; }
+}
+
+/* Allergene footer (rendered by JS) */
+.allergenes-footer {
+  list-style: none;
+  margin: 18px 0 40px 0;
+  padding: 12px;
+  background: rgba(255,255,255,0.95);
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.04);
+  color: #333;
+}
+.allergenes-footer li {
+  font-size: 0.95rem;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(0,0,0,0.04);
+}
+.allergenes-footer li:last-child { border-bottom: none; }
+
+/* small helpers to keep spacing sensible inside the menu-bg */
+.menu-bg { padding: 8px 0; }
+
 #chatbot-toggler {
   position: fixed;
   bottom: 30px;
@@ -23,13 +200,11 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #5350C4;
+  background: #8bc34a;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
   transition: all 0.2s ease;
 }
-body.show-chatbot #chatbot-toggler {
-  transform: rotate(90deg);
-}
+
 #chatbot-toggler span {
   color: #fff;
   position: absolute;
@@ -66,7 +241,7 @@ body.show-chatbot .chatbot-popup {
   display: flex;
   align-items: center;
   padding: 15px 22px;
-  background: #5350C4;
+  background: #8bc34a;
   justify-content: space-between;
 }
 .chat-header .header-info {
@@ -78,13 +253,13 @@ body.show-chatbot .chatbot-popup {
   width: 35px;
   height: 35px;
   padding: 6px;
-  fill: #5350C4;
+  fill: #8bc34a;
   flex-shrink: 0;
   background: #fff;
   border-radius: 50%;
 }
 .header-info .logo-text {
-  color: #fff;
+  color: black;
   font-weight: 600;
   font-size: 1.31rem;
   letter-spacing: 0.02rem;
@@ -103,7 +278,7 @@ body.show-chatbot .chatbot-popup {
   transition: 0.2s ease;
 }
 .chat-header #close-chatbot:hover {
-  background: #3d39ac;
+  background: #8bc34a;
 }
 .chat-body {
   padding: 25px 22px;
@@ -120,31 +295,19 @@ body.show-chatbot .chatbot-popup {
 .chat-form .message-input:hover {
   scrollbar-color: #ccccf5 transparent;
 }
-.chat-body .message {
+.chat-body .chat-message{
   display: flex;
   gap: 11px;
   align-items: center;
 }
-.chat-body .message .bot-avatar {
-  width: 35px;
-  height: 35px;
-  padding: 6px;
-  fill: #fff;
-  flex-shrink: 0;
-  margin-bottom: 2px;
-  align-self: flex-end;
-  border-radius: 50%;
-  background: #5350C4;
-}
-.chat-body .message .message-text {
+
+.chat-body .chat-message p {
   padding: 12px 16px;
   max-width: 75%;
   font-size: 0.95rem;
 }
-.chat-body .bot-message.thinking .message-text {
-  padding: 2px 16px;
-}
-.chat-body .bot-message .message-text {
+
+.chat-body .bot-message p {
   background: #F2F2FF;
   border-radius: 13px 13px 13px 3px;
 }
@@ -152,51 +315,12 @@ body.show-chatbot .chatbot-popup {
   flex-direction: column;
   align-items: flex-end;
 }
-.chat-body .user-message .message-text {
+.chat-body .user-message p {
   color: #fff;
-  background: #5350C4;
+  background: #8bc34a;
   border-radius: 13px 13px 3px 13px;
 }
-.chat-body .user-message .attachment {
-  width: 50%;
-  margin-top: -7px;
-  border-radius: 13px 3px 13px 13px;
-}
-.chat-body .bot-message .thinking-indicator {
-  display: flex;
-  gap: 4px;
-  padding-block: 15px;
-}
-.chat-body .bot-message .thinking-indicator .dot {
-  height: 7px;
-  width: 7px;
-  opacity: 0.7;
-  border-radius: 50%;
-  background: #6F6BC2;
-  animation: dotPulse 1.8s ease-in-out infinite;
-}
-.chat-body .bot-message .thinking-indicator .dot:nth-child(1) {
-  animation-delay: 0.2s;
-}
-.chat-body .bot-message .thinking-indicator .dot:nth-child(2) {
-  animation-delay: 0.3s;
-}
-.chat-body .bot-message .thinking-indicator .dot:nth-child(3) {
-  animation-delay: 0.4s;
-}
-@keyframes dotPulse {
-  0%,
-  44% {
-    transform: translateY(0);
-  }
-  28% {
-    opacity: 0.4;
-    transform: translateY(-4px);
-  }
-  44% {
-    opacity: 0.2;
-  }
-}
+
 .chat-footer {
   position: absolute;
   bottom: 0;
@@ -215,7 +339,7 @@ body.show-chatbot .chatbot-popup {
   transition: 0s ease, border-radius 0s;
 }
 .chat-form:focus-within {
-  outline: 2px solid #5350C4;
+  outline: 2px solid #8bc34a;
 }
 .chat-form .message-input {
   width: 100%;
@@ -243,91 +367,23 @@ body.show-chatbot .chatbot-popup {
   width: 35px;
   border: none;
   cursor: pointer;
-  color: #706DB0;
+  color: #8bc34a;
   border-radius: 50%;
   font-size: 1.15rem;
   background: none;
   transition: 0.2s ease;
 }
-.chat-form .chat-controls button:hover,
-body.show-emoji-picker .chat-controls #emoji-picker {
-  color: #3d39ac;
-  background: #f1f1ff;
-}
+
 .chat-form .chat-controls #send-message {
   color: #fff;
   display: none;
-  background: #5350C4;
+  background: #8bc34a;
 }
 .chat-form .chat-controls #send-message:hover {
-  background: #3d39ac;
+  background: #7cb342;
 }
 .chat-form .message-input:valid~.chat-controls #send-message {
   display: block;
 }
-.chat-form .file-upload-wrapper {
-  position: relative;
-  height: 35px;
-  width: 35px;
-}
-.chat-form .file-upload-wrapper :where(button, img) {
-  position: absolute;
-}
-.chat-form .file-upload-wrapper img {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-.chat-form .file-upload-wrapper #file-cancel {
-  color: #ff0000;
-  background: #fff;
-}
-.chat-form .file-upload-wrapper :where(img, #file-cancel),
-.chat-form .file-upload-wrapper.file-uploaded #file-upload {
-  display: none;
-}
-.chat-form .file-upload-wrapper.file-uploaded img,
-.chat-form .file-upload-wrapper.file-uploaded:hover #file-cancel {
-  display: block;
-}
-em-emoji-picker {
-  position: absolute;
-  left: 50%;
-  top: -337px;
-  width: 100%;
-  max-width: 350px;
-  visibility: hidden;
-  max-height: 330px;
-  transform: translateX(-50%);
-}
-body.show-emoji-picker em-emoji-picker {
-  visibility: visible;
-}
-/* Responsive media query for mobile screens */
-@media (max-width: 520px) {
-  #chatbot-toggler {
-    right: 20px;
-    bottom: 20px;
-  }
-  .chatbot-popup {
-    right: 0;
-    bottom: 0;
-    height: 100%;
-    border-radius: 0;
-    width: 100%;
-  }
-  .chatbot-popup .chat-header {
-    padding: 12px 15px;
-  }
-  .chat-body {
-    height: calc(90% - 55px);
-    padding: 25px 15px;
-  }
-  .chat-footer {
-    padding: 10px 15px 15px;
-  }
-  .chat-form .file-upload-wrapper.file-uploaded #file-cancel {
-    opacity: 0;
-  }
-}
+
+

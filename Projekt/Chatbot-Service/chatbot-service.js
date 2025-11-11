@@ -60,11 +60,7 @@ async function getMenuContents(broker) {
         } catch (error) {
             console.error("Error fetching menu:", error);
             // Fallback to hardcoded menu
-            menuContents = `1. Margherita Pizza - Tomato sauce, mozzarella, fresh basil - €8.00
-2. Spaghetti Carbonara - Spaghetti, eggs, pancetta, pecorino cheese - €10.00
-3. Lasagna - Layers of pasta, meat sauce, béchamel, parmesan - €12.00
-4. Tiramisu - Coffee-soaked ladyfingers, mascarpone cream, cocoa powder - €6.00
-5. Bruschetta - Grilled bread, tomatoes, garlic, basil, olive oil - €5.00`;
+            menuContents = `Es scheint leider ein Problem mit dem Menü-Service zu geben. Bitte versuche es später erneut.`;
         }
     }
     return menuContents;
