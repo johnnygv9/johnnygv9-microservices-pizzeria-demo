@@ -5,7 +5,15 @@ const ServiceBroker = _ServiceBroker;
 const broker = new ServiceBroker({
   nodeID: "chatbot-service",
   transporter: "TCP",
-  logger: true,
+  logger: {
+    type: "Console",
+    options: {
+      level: "debug",   // or "trace"
+      colors: true,
+      moduleColors: true,
+      formatter: "full", // "short" | "json"
+    }
+  },
   tracing: {
     enabled: true,
     exporter: {

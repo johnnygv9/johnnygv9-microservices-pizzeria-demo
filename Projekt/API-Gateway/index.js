@@ -4,7 +4,15 @@ import ApiService from "moleculer-web";
 const broker = new ServiceBroker({
   nodeID: "api-gateway",
   transporter: "TCP",
-  logger: true,
+  logger: {
+    type: "Console",
+    options: {
+      level: "debug",   // or "trace"
+      colors: true,
+      moduleColors: true,
+      formatter: "full", // "short" | "json"
+    }
+  },
   tracing: {
     enabled: true,
     exporter: {
