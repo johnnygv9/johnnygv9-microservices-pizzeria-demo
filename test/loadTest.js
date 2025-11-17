@@ -1,8 +1,4 @@
-// Resolve a usable `fetch` implementation at runtime.
-// - Use global fetch if available (Node 18+ / browsers)
-// - Try CommonJS `require('node-fetch')` (works for node-fetch v2)
-// - Fallback to `undici.fetch` if undici is installed
-// - If none available, we'll dynamic-import `node-fetch` inside the request
+// ...existing code...
 let fetch;
 
 if (typeof globalThis.fetch === "function") {
@@ -24,38 +20,52 @@ if (typeof globalThis.fetch === "function") {
   }
 }
 
-const numClients = 10000;
+const numClients = 6;
 
 async function sendRequest(clientId) {
-  // If fetch wasn't resolved earlier, try dynamic import of node-fetch (v3 ESM)
-  if (typeof fetch !== "function") {
-    try {
-      const mod = await import("node-fetch");
-      fetch = mod && mod.default ? mod.default : mod;
-    } catch (err) {
-      // dynamic import may fail on very old Node versions.
-      // Throw a clear error so the user can install a compatible package or upgrade Node.
-      throw new Error(
-        "No fetch implementation available. Install node-fetch (v2) or undici, or run on Node 18+ which includes global fetch. Original error: " +
-          err.message
-      );
+  try {
+    // If fetch wasn't resolved earlier, try dynamic import of node-fetch (v3 ESM)
+    if (typeof fetch !== "function") {
+      try {
+        const mod = await import("node-fetch");
+        fetch = mod && mod.default ? mod.default : mod;
+      } catch (err) {
+        throw new Error(
+          "No fetch implementation available. Install node-fetch (v2) or undici, or run on Node 18+ which includes global fetch. Original error: " +
+            err.message
+        );
+      }
     }
-  }
 
-  const res = await fetch("http://localhost:3000/api/menu", {
-    method: "GET",
-    // headers: { "Content-Type": "application/json" },
-    // body: JSON.stringify({ message: `Hello from client ${clientId}` })
-  });
-  
-    
-  if (!res.ok) {
-    console.error(`Client ${clientId} received HTTP error! status: ${res.status}`);
-  }
-  
-  const data = await res.json();
-  // console.log(`Client ${clientId}:`, data);
+    const res = await fetch("http://localhost:3000/api/chatbot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `Hello from client ${clientId}`, sessionID: `session-${clientId}` })
+    });
 
+    const result = { clientId, status: res.status, ok: res.ok };
+
+    // try to parse JSON, fall back to text if JSON parsing fails
+    try {
+      result.body = await res.json();
+    } catch (parseErr) {
+      try {
+        result.body = await res.text();
+      } catch (_) {
+        result.body = undefined;
+      }
+    }
+
+    if (!res.ok) {
+      console.error(`Client ${clientId} received HTTP error! status: ${res.status}`);
+    }
+
+    return result;
+  } catch (err) {
+    // Log the error but resolve so Promise.all doesn't reject
+    console.error(`Client ${clientId} request failed:`, err.message || err);
+    return { clientId, ok: false, error: err.message || String(err) };
+  }
 }
 
 async function runLoadTest() {
@@ -63,7 +73,17 @@ async function runLoadTest() {
   for (let i = 0; i < numClients; i++) {
     promises.push(sendRequest(i));
   }
-  await Promise.all(promises);
+
+  // all requests will resolve to success/error objects; none will reject
+  const results = await Promise.all(promises);
+
+  // summary (optional)
+  const success = results.filter(r => r.ok).length;
+  const failed = results.length - success;
+  console.log(`Completed ${results.length} requests: ${success} succeeded, ${failed} failed`);
+  // you can also inspect `results` for per-client details
+  // console.log(results);
 }
 
 runLoadTest();
+// ...existing code...

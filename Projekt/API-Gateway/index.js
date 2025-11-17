@@ -1,8 +1,11 @@
 import { ServiceBroker } from "moleculer";
+
+// Import the API Gateway service
 import ApiService from "moleculer-web";
 
 const broker = new ServiceBroker({
-  nodeID: "api-gateway",
+  nodeID: process.env.SERVICE_NAME || "api-gateway",
+  // To enable load balancing between multiple instances and define strategy
   registry: {
     strategy: "RoundRobin"
   },
@@ -10,12 +13,13 @@ const broker = new ServiceBroker({
   logger: {
     type: "Console",
     options: {
-      level: "info",   // or "trace"
+      level: "debug",   // or "trace, debug"
       colors: true,
       moduleColors: true,
       formatter: "full", // "short" | "json"
     }
   },
+  // configure tracing with Jaeger to collect communication traces between services
   tracing: {
     enabled: true,
     exporter: {
@@ -44,12 +48,12 @@ broker.createService({
       {
         path: "/api",
         cors: {   // For Browser to not throw CORS errors
-          origin: "*",                
-          methods: ["GET", "OPTIONS", "POST", "PUT"],
+          origin: "http://127.0.0.1:5500",                
+          methods: ["GET", "OPTIONS", "POST", "PUT", "DELETE"],
           allowedHeaders: ["*"],
-          credentials: false
         },
         whiteList: [
+          // List of allowed actions
           "chatbot-service.getResponse",
           "menu-service.getMenu",
           "order-service.update_order",
@@ -60,8 +64,13 @@ broker.createService({
         ],
 
         aliases: {
+          // Chatbot Endpoints
             "POST /chatbot": "chatbot-service.getResponse",
+
+          // Menu Endpoints
             "GET /menu": "menu-service.getMenu",
+
+          // Order Endpoints
             "POST /order": "order-service.update_order",
             "POST /cart": "order-service.get_order",
 

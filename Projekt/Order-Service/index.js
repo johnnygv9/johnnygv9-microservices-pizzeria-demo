@@ -1,7 +1,7 @@
 import { ServiceBroker } from "moleculer";
 
 const broker = new ServiceBroker({
-  nodeID: "order-service",
+  nodeID: process.env.SERVICE_NAME || "order-service",
   transporter: "TCP",
   logger: true,
   tracing: {
