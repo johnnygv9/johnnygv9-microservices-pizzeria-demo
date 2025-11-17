@@ -30,4 +30,4 @@ USER node
 EXPOSE 7000
 
 # ---- Start ----
-CMD ["node", "index.js"]
+CMD ["npm", "start"]

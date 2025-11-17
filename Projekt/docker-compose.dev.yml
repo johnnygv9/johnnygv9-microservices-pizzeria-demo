@@ -1,0 +1,28 @@
+services:
+  api-gateway:
+    volumes:
+      - ./API-Gateway:/app
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+  chatbot-service:
+    # Instead of rebuild → use volume mount
+    volumes:
+      - ./Chatbot-Service:/app
+    command: npm run dev
+    env_file:
+      - ./Chatbot-Service/.env
+    environment:
+      - NODE_ENV=development
+  menu-service:
+    volumes:
+      - ./Menu-Service:/app
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+  order-service:
+    volumes:
+      - ./Order-Service:/app
+    command: npm run dev
+    environment:
+      - NODE_ENV=development

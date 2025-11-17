@@ -10,12 +10,15 @@ services:
       - "9411:9411"    # Zipkin compatible endpoint
     environment:
       - COLLECTOR_OTLP_ENABLED=true
+      - NODE_ENV=production
     restart: unless-stopped
   api-gateway:
     build:
       context: ./API-Gateway
     ports:
       - "3000:3000"
+    environment:
+      - NODE_ENV=production
   chatbot-service:
     build:
       context: ./Chatbot-Service
@@ -23,15 +26,22 @@ services:
       - "4000:4000"
     env_file:
       - ./Chatbot-Service/.env
+    environment:
+      - NODE_ENV=production
   menu-service:
     build:
       context: ./Menu-Service
     ports:
       - "5000:5000"
+    environment:
+      - NODE_ENV=production
   order-service:
     build:
       context: ./Order-Service
     ports:
       - "6000:6000"
+    environment:
+      - NODE_ENV=production
     networks:
       - molecular-net
+    
