@@ -52,7 +52,15 @@ services:
     ports:
       - "5000:5000"
     environment:
+      - PGHOST=menu-db
+      - PGPORT=5432
+      - PGDATABASE=menu_db
+      - PGUSER=postgres
+      - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
       - NODE_ENV=production
+    depends_on:
+      menu-db:
+        condition: service_healthy
   order-service:
     build:
       context: ./Order-Service
@@ -62,4 +70,20 @@ services:
       - NODE_ENV=production
     networks:
       - molecular-net
-    
+  menu-db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: menu_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+    volumes:
+      - menu-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  menu-db-data:

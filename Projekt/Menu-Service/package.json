@@ -14,6 +14,7 @@
   "dependencies": {
     "jaeger-client": "^3.19.0",
     "moleculer": "^0.14.35",
-    "nodemon": "^3.1.11"
+    "nodemon": "^3.1.11",
+    "pg": "^8.10.0"
   }
 }
