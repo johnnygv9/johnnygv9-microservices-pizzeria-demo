@@ -10,7 +10,15 @@ const __dirname = dirname(__filename);
 const broker = new ServiceBroker({
   nodeID: "menu-service",
   transporter: "TCP",
-  logger: true,
+  logger: {
+    type: "Console",
+    options: {
+      level: "debug",
+      colors: true,
+      moduleColors: true,
+      formatter: "full",
+    }
+  },
   tracing: {
     enabled: true,
     exporter: {
@@ -32,9 +40,19 @@ const broker = new ServiceBroker({
 
 broker.createService({
   name: "menu-service",
+  
   actions: {
-    getMenu() {
+    async getMenu() {
       try {
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          const resDrinks = await client.query('SELECT d.name, d.price, d.alcohol, ARRAY_AGG(da.allergen_code) AS allergens FROM drinks d INNER JOIN drink_allergens da ON d.id = da.drink_id GROUP BY d.name, d.price, d.alcohol');
+          console.log(resDrinks);
+          await client.query('COMMIT');
+        } catch (err) {
+
+        }
         const menuPath = join(__dirname, "menu.json");
         const menuData = readFileSync(menuPath, "utf8");
         return JSON.parse(menuData);
