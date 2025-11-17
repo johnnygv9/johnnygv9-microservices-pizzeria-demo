@@ -19,11 +19,29 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
-  chatbot-service:
+  chatbot-service1:
     build:
       context: ./Chatbot-Service
     ports:
       - "4000:4000"
+    env_file:
+      - ./Chatbot-Service/.env
+    environment:
+      - NODE_ENV=production
+  chatbot-service2:
+    build:
+      context: ./Chatbot-Service
+    ports:
+      - "4001:4001"
+    env_file:
+      - ./Chatbot-Service/.env
+    environment:
+      - NODE_ENV=production
+  chatbot-service3:
+    build:
+      context: ./Chatbot-Service
+    ports:
+      - "4002:4002"
     env_file:
       - ./Chatbot-Service/.env
     environment:

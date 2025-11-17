@@ -2,13 +2,14 @@ import { ServiceBroker as _ServiceBroker } from "moleculer";
 
 const ServiceBroker = _ServiceBroker;
 
+
 const broker = new ServiceBroker({
-  nodeID: "chatbot-service",
+  nodeID: process.env.NODEID || "chatbot-service",
   transporter: "TCP",
   logger: {
     type: "Console",
     options: {
-      level: "debug",   // or "trace"
+      level: "info",   // or "trace"
       colors: true,
       moduleColors: true,
       formatter: "full", // "short" | "json"
@@ -33,7 +34,7 @@ const broker = new ServiceBroker({
   }
 });
 
-
+// Import and create the service
 (async () => {
   try {
     const service = await import("./chatbot-service.js");

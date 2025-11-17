@@ -34,7 +34,7 @@ broker.createService({
     get_order(ctx) {
       const { id } = ctx.params;
       const order = orders.find(order => order.id === id);
-      console.log("Fetching order for ID:", id, "->", order);
+      console.log("Fetching order for id:", id, "->", order);
       return order;
       },
 

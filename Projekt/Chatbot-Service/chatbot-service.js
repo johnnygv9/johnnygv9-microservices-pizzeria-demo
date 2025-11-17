@@ -21,7 +21,7 @@ const chatBotFirstResponse = `{
 }`;
 
 
-
+// Simulate latency for testing purposes, only if simulateLatency is true
 function sleep(ms) {
   if (simulateLatency) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -30,6 +30,7 @@ function sleep(ms) {
   }
 }
 
+// Safely parse JSON from chatbot response, because Gemini may add markdown formatting
 function safeParseJSON(text) {
   try {
     const cleaned = text.replace(/```json|```/g, "").trim();
@@ -40,7 +41,7 @@ function safeParseJSON(text) {
   }
 }
 
-
+// Create a new chat with initial context
 function createChat(contextItems) {
     const contextWithMenu = `Agiere bitte als Chatbot für Luigi's Pizza & Pastaria. Benutze diesen Kontext: 
                                 ${contextItems}
@@ -69,21 +70,24 @@ function createChat(contextItems) {
     });
 }
 
-
+// Fetch menu and cart contents to build context for chatbot
 async function fetchContext(broker, sessionID) {
     const menu = await getMenuContents(broker);
     const cart = await getCartContents(broker, sessionID);
 
-    console.log(JSON.stringify({ menu, cart }));
+    // console.log(JSON.stringify({ menu, cart }));
     return { currentMenu:menu, inCart:cart };
 }
 
+// Fetch cart contents from order service for given sessionID
 async function getCartContents(broker, sessionID) {
+    
     let cartContents;
-    const ID = sessionID;
+    const id = sessionID;
+    // console.log("Fetching cart contents for ID:", id);
     try {
         // Call the order service through Moleculer broker
-        cartContents = await broker.call("order-service.get_order", ID);
+        cartContents = await broker.call("order-service.get_order", {id});
     } catch (error) {
         console.error("Error fetching cart contents:", error);
         // Fallback to hardcoded cart content
@@ -93,6 +97,7 @@ async function getCartContents(broker, sessionID) {
     return cartContents;
 }
 
+// Fetch menu contents from menu service
 async function getMenuContents(broker) {
     let menuContents;
     try {
@@ -107,10 +112,14 @@ async function getMenuContents(broker) {
     return menuContents;
 }
 
+
+// Moleculer service definition
 export const name = "chatbot-service";
 export const actions = {
     async getResponse(ctx) {
         const { message, sessionID } = ctx.params;
+        // for load balancing test - print the sessionID
+        console.log(`Received message from ClientID: ${sessionID}; message: ${message}`);
         
         // Get menu contents
         const contextItems = await fetchContext(ctx.broker, sessionID);
@@ -130,7 +139,7 @@ export const actions = {
         const json = safeParseJSON(response.text);
 
         const answer = json.message;
-        console.log("Chatbot response:", json);
+        // console.log("Chatbot response:", json);
 
         if (counter % 3 === 0) {
             await sleep(3000);

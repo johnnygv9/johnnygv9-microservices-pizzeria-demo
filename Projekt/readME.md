@@ -1,15 +1,6 @@
 ## For Development
 
-### 1. Run npm install locally for each service:
-
-```bash
-# From inside /Projekt run:
-   cd api-gateway && npm install &&\
-   cd ../menu-service && npm install &&\
-   cd ../order-service && npm install &&\
-   cd ../chatbot-service && npm install
-```
-### 2. Start Services
+### Start dev containers with hot reload:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
