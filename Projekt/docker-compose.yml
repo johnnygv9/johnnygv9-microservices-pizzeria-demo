@@ -28,6 +28,7 @@ services:
       - ./Chatbot-Service/.env
     environment:
       - NODE_ENV=production
+      - NODEID=chatbot-service-1
   chatbot-service2:
     build:
       context: ./Chatbot-Service
@@ -37,6 +38,7 @@ services:
       - ./Chatbot-Service/.env
     environment:
       - NODE_ENV=production
+      - NODEID=chatbot-service-2
   chatbot-service3:
     build:
       context: ./Chatbot-Service
@@ -46,6 +48,7 @@ services:
       - ./Chatbot-Service/.env
     environment:
       - NODE_ENV=production
+      - NODEID=chatbot-service-3
   menu-service:
     build:
       context: ./Menu-Service

@@ -8,8 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const broker = new ServiceBroker({
-  nodeID: "menu-service",
-  transporter: "TCP",
+  nodeID: process.env.SERVICE_NAME || "menu-service",
+  transporter: "TCP", // given in milliseconds
   logger: {
     type: "Console",
     options: {

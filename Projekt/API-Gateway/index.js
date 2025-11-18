@@ -5,6 +5,7 @@ import ApiService from "moleculer-web";
 
 const broker = new ServiceBroker({
   nodeID: process.env.SERVICE_NAME || "api-gateway",
+  requestTimeout: 30 * 1000, // given in milliseconds
   // To enable load balancing between multiple instances and define strategy
   registry: {
     strategy: "RoundRobin"
@@ -13,7 +14,7 @@ const broker = new ServiceBroker({
   logger: {
     type: "Console",
     options: {
-      level: "debug",   // or "trace, debug"
+      level: "info",   // or "trace, debug"
       colors: true,
       moduleColors: true,
       formatter: "full", // "short" | "json"
@@ -31,9 +32,7 @@ const broker = new ServiceBroker({
           type: "Const",
           options: {}
         },
-        defaultTags: {
-          service: process.env.SERVICE_NAME || "api-gateway"
-        }
+        defaultTags: null
       }
     }
   }

@@ -20,7 +20,23 @@ if (typeof globalThis.fetch === "function") {
   }
 }
 
-const numClients = 6;
+const numClients = 10; // Number of concurrent clients to simulate
+
+async function queryChatbot(clientId) {
+      const res = await fetch("http://localhost:3000/api/chatbot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `Hello from client ${clientId}`, sessionID: `session-${clientId}` })
+        });
+      return res;
+}  
+
+async function queryMenu() {
+      const res = await fetch("http://localhost:3000/api/menu", {
+        method: "GET",
+      });
+      return res;
+}
 
 async function sendRequest(clientId) {
   try {
@@ -37,11 +53,10 @@ async function sendRequest(clientId) {
       }
     }
 
-    const res = await fetch("http://localhost:3000/api/chatbot", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: `Hello from client ${clientId}`, sessionID: `session-${clientId}` })
-    });
+    const res = await queryChatbot(clientId);
+    
+    
+    
 
     const result = { clientId, status: res.status, ok: res.ok };
 

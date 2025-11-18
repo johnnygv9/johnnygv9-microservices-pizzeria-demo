@@ -4,8 +4,9 @@ const ServiceBroker = _ServiceBroker;
 
 
 const broker = new ServiceBroker({
-  nodeID: process.env.NODEID || "chatbot-service",
+  nodeID: process.env.NODEID || "chatbot-service", // given in milliseconds
   transporter: "TCP",
+  requestTimeout: 5 * 1000, // given in milliseconds
   logger: {
     type: "Console",
     options: {

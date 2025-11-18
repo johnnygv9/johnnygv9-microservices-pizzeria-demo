@@ -44,6 +44,9 @@ services:
     command: npm run dev
     environment:
       - NODE_ENV=development
+      - POSTGRES_DB=menu_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-postgres}"
   order-service:
     volumes:
       - ./Order-Service:/app
