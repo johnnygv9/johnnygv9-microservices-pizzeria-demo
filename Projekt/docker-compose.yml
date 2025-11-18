@@ -65,7 +65,7 @@ services:
     build:
       context: ./Order-Service
     ports:
-      - "6000:6000"
+      - "5500:5500"
     environment:
       - NODE_ENV=production
     networks:
