@@ -47,8 +47,26 @@ broker.createService({
         const client = await pool.connect();
         try {
           await client.query('BEGIN');
-          const resDrinks = await client.query('SELECT d.name, d.price, d.alcohol, ARRAY_AGG(da.allergen_code) AS allergens FROM drinks d INNER JOIN drink_allergens da ON d.id = da.drink_id GROUP BY d.name, d.price, d.alcohol');
-          console.log(resDrinks);
+          const resDrinks = await client.query(`
+            SELECT d.name AS item, d.price AS price, d.alcohol AS alcohol, ARRAY_REMOVE(ARRAY_AGG(DISTINCT da.allergen_code), NULL) AS allergens
+            FROM drinks d 
+            LEFT JOIN drink_allergens da ON d.id = da.drink_id
+            GROUP BY d.name, d.price, d.alcohol`);
+          console.log("Drinks: " + resDrinks.rows);
+
+          const resDishes = await client.query(`
+            SELECT d.name AS item, dt.name AS type, ARRAY_REMOVE(ARRAY_AGG(DISTINCT i.name), NULL) as ingredients, d.price AS price, ARRAY_REMOVE(ARRAY_AGG(DISTINCT da.allergen_code), NULL) AS allergens 
+            FROM dishes d 
+            LEFT JOIN dish_types dt ON d.dish_type_id = dt.id 
+            LEFT JOIN dish_ingredients di ON d.id = di.dish_id
+            LEFT JOIN ingredients i ON di.ingredient_id = i.id
+            LEFT JOIN dish_allergens da ON d.id = da.dish_id
+            GROUP BY d.id, d.name, dt.name, d.price
+          `);
+          console.log("Dishes: ", resDishes.rows);
+          
+          const resAllergens = await client.query('SELECT code, description FROM allergens');
+          console.log("Allergens: ", resAllergens.rows);
           await client.query('COMMIT');
         } catch (err) {
 
