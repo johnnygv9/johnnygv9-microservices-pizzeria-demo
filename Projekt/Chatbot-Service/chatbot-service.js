@@ -112,6 +112,22 @@ async function getMenuContents(broker) {
     return menuContents;
 }
 
+async function cartOperations(sessionID, toAdd, toDelete, orderConfirmed, broker) {
+    const id = sessionID;
+    if (toAdd && toAdd.length > 0) {
+        for (const data of toAdd) {
+            await broker.call("order-service.update_order", { id, data});
+        }
+    }
+    // if (toDelete && toDelete.length > 0) {
+    //     for (const item of toDelete) {
+    //         await broker.call("order-service.update_order", { id, item, operation: "delete" });
+    //     }
+    // }
+    // if (orderConfirmed) {
+    //     await broker.call("order-service.confirm_order", { id });
+    // }
+}
 
 // Moleculer service definition
 export const name = "chatbot-service";
@@ -131,20 +147,39 @@ export const actions = {
         } else {
             chat = sessions.get(sessionID);
         }
-        const response = await chat.sendMessage({
-            message: `${message} 
-            Kontext: ${JSON.stringify(contextItems)}` 
-        });
+        let response;
+
+        // Catch Gemini API errors and log then.
+        //  Future plan: throw RetryableError for Moleculer to retry
+        try {
+            response = await chat.sendMessage({
+                message: `${message} 
+                Kontext: ${JSON.stringify(contextItems)}` 
+            });
+        } catch (error) {
+            console.error("Error communicating with Gemini API:", error);
+            return { message: "Entschuldigung, im Moment gibt es ein Problem mit dem Chatbot-Service." };
+        }
+
+        console.log(response);
+        // if (response.status !== "success") {
+        //     console.error("Error from Gemini API:", response);
+        //     return { message: "Entschuldigung, im Moment gibt es ein Problem mit dem Chatbot-Service." };
+        // }
 
         const json = safeParseJSON(response.text);
-
         const answer = json.message;
+        const toAdd = json.toAdd;;
+        const toDelete = json.toDelete;
+        const orderConfirmed = json.orderConfirmed;
         // console.log("Chatbot response:", json);
+        await cartOperations(sessionID, toAdd, toDelete, orderConfirmed, ctx.broker);
 
-        if (counter % 3 === 0) {
-            await sleep(3000);
-        }
-        counter++;
+        // Simulate latency for load testing
+        // if (counter % 3 === 0) {
+        //     await sleep(3000);
+        // }
+        // counter++;
         return answer;
     },
 };

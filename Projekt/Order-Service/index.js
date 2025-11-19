@@ -41,12 +41,13 @@ broker.createService({
     // Bestellung anlegen oder aktualisieren
     update_order(ctx) {
       const { id, data } = ctx.params;
+      console.log("fetching order for id:" + id);
       if (!orders.find(order => order.id === id)) {
         orders.push({id: id, items: []});
       }
       orders.find(order => order.id === id).items.push(data);
-      console.log("Updated order for ID:", id, "->", orders.find(order => order.id === id));
-      // orders[id] = { ...orders[id], ...data, status: orders[id]?.status || "open" };
+    
+  
       return orders.find(order => order.id === id);
     },
 
