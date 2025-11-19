@@ -87,9 +87,19 @@ function createCartControls(item, container) {
       addButton.textContent = 'Error';
       setTimeout(() => (addButton.textContent = 'Add'), 1500);
     }
+
     console.log('Add to cart response:', res);
     addButton.textContent = '✓ Added!';
     addButton.disabled = true;
+
+    try {
+      res = await post('/menu', {type: item.type, name: item.item, amount: item.available_amount - qty});
+      console.log('Menu update response:', res); 
+    } catch (err) {
+      console.error('Error updating menu:', err);
+    }
+
+    item.available_amount = res.available_amount;
     setTimeout(() => {
     addButton.textContent = 'Add';
     addButton.disabled = false;
@@ -125,7 +135,7 @@ function renderSection(data, container, title) {
         ${item.allergens ? `<br><small><em>Allergene: ${item.allergens.join(', ')}</em></small>` : ''}
       `;
 
-      // Inject cart controls (✅)
+      // Inject cart controls
       createCartControls(item, li);
 
       list.appendChild(li);

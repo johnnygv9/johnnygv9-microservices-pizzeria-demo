@@ -55,10 +55,11 @@ broker.createService({
           // List of allowed actions
           "chatbot-service.getResponse",
           "menu-service.getMenu",
-          "order-service.update_order",
-          "order-service.get_order",
-          "order-service.delete_order",
-          "order-service.finish_order",
+          "menu-service.updateAmount",
+          "order-service.updateOrder",
+          "order-service.getOrder",
+          "order-service.deleteOrder",
+          "order-service.finishOrder",
           "order-service.calculate"
         ],
 
@@ -68,10 +69,11 @@ broker.createService({
 
           // Menu Endpoints
             "GET /menu": "menu-service.getMenu",
+            "POST /menu": "menu-service.updateAmount",
 
           // Order Endpoints
-            "POST /order": "order-service.update_order",
-            "POST /cart": "order-service.get_order",
+            "POST /order": "order-service.updateOrder",
+            "POST /cart": "order-service.getOrder",
 
         }
       }

@@ -40,45 +40,94 @@ const broker = new ServiceBroker({
 
 broker.createService({
   name: "menu-service",
-  
   actions: {
     async getMenu() {
-      console.log("getMenu called");
+      // Build menu JSON from database contents using aggregated JOINs (no per-item queries)
       try {
-        // const client = await pool.connect();
-        // try {
-        //   await client.query('BEGIN');
-        //   const resDrinks = await client.query(`
-        //     SELECT d.name AS item, d.price AS price, d.alcohol AS alcohol, ARRAY_REMOVE(ARRAY_AGG(DISTINCT da.allergen_code), NULL) AS allergens
-        //     FROM drinks d 
-        //     LEFT JOIN drink_allergens da ON d.id = da.drink_id
-        //     GROUP BY d.name, d.price, d.alcohol`);
-        //   // console.log("Drinks: " + resDrinks.rows);
+        // Allergens map
+        const allergRes = await query('SELECT code, description FROM allergens');
+        const allergenes = {};
+        for (const r of allergRes.rows) allergenes[r.code] = r.description;
 
-        //   const resDishes = await client.query(`
-        //     SELECT d.name AS item, dt.name AS type, ARRAY_REMOVE(ARRAY_AGG(DISTINCT i.name), NULL) as ingredients, d.price AS price, ARRAY_REMOVE(ARRAY_AGG(DISTINCT da.allergen_code), NULL) AS allergens 
-        //     FROM dishes d 
-        //     LEFT JOIN dish_types dt ON d.dish_type_id = dt.id 
-        //     LEFT JOIN dish_ingredients di ON d.id = di.dish_id
-        //     LEFT JOIN ingredients i ON di.ingredient_id = i.id
-        //     LEFT JOIN dish_allergens da ON d.id = da.dish_id
-        //     GROUP BY d.id, d.name, dt.name, d.price
-        //   `);
-        //   // console.log("Dishes: ", resDishes.rows);
-          
-        //   const resAllergens = await client.query('SELECT code, description FROM allergens');
-        //   // console.log("Allergens: ", resAllergens.rows);
-        //   await client.query('COMMIT');
-        // } catch (err) {
+        // Drinks: aggregate allergens per drink
+        const drinksSql = `
+          SELECT d.id, d.name AS item, d.price, d.alcohol, d.available_amount,
+                 ARRAY_REMOVE(ARRAY_AGG(DISTINCT da.allergen_code), NULL) AS allergens
+          FROM drinks d
+          LEFT JOIN drink_allergens da ON d.id = da.drink_id
+          GROUP BY d.id, d.name, d.price, d.alcohol, d.available_amount
+          ORDER BY d.name
+        `;
+        const drinksRes = await query(drinksSql);
+        const drinks = drinksRes.rows.map(d => ({
+          item: d.item,
+          type: 'drink',
+          alcohol: !!d.alcohol,
+          price: Number(d.price),
+          allergens: Array.isArray(d.allergens) && d.allergens.length ? d.allergens : undefined,
+          available_amount: d.available_amount
+        }));
 
-        // }
-        const menuPath = join(__dirname, "menu.json");
-        const menuData = readFileSync(menuPath, "utf8");
-        console.log("returning menu");
-        return JSON.parse(menuData);
-      } catch (error) {
-        this.logger.error("Error reading menu:", error);
-        throw error;
+        // Dishes: aggregate ingredients and allergens, include dish type
+        const dishesSql = `
+          SELECT d.id, d.name AS item, dt.name AS type,
+                 ARRAY_REMOVE(ARRAY_AGG(DISTINCT i.name), NULL) AS ingredients,
+                 d.price, d.available_amount,
+                 ARRAY_REMOVE(ARRAY_AGG(DISTINCT da.allergen_code), NULL) AS allergens
+          FROM dishes d
+          LEFT JOIN dish_types dt ON d.dish_type_id = dt.id
+          LEFT JOIN dish_ingredients di ON d.id = di.dish_id
+          LEFT JOIN ingredients i ON di.ingredient_id = i.id
+          LEFT JOIN dish_allergens da ON d.id = da.dish_id
+          GROUP BY d.id, d.name, dt.name, d.price, d.available_amount
+          ORDER BY dt.name, d.name
+        `;
+        const dishesRes = await query(dishesSql);
+        const dishes = dishesRes.rows.map(d => ({
+          item: d.item,
+          type: d.type,
+          ingredients: Array.isArray(d.ingredients) && d.ingredients.length ? d.ingredients : undefined,
+          price: Number(d.price),
+          allergens: Array.isArray(d.allergens) && d.allergens.length ? d.allergens : undefined,
+          available_amount: d.available_amount
+        }));
+        console.log(dishes);
+
+        return { drinks, dishes, allergenes };
+      } catch (err) {
+        this.logger.error('Error building menu from DB:', err);
+        throw err;
+      }
+    },
+
+    async updateAmount(ctx) {
+      const { type, name, amount } = ctx.params;
+      try {
+        if (amount < 0) {
+          throw new Error("Amount cannot be negative");
+        }
+
+        if (type !== 'drink' && type !== 'dish') {
+          throw new Error("Type must be either 'drink' or 'dish'");
+        }
+
+        const tableMap = { drink: 'drinks', dish: 'dishes' };
+        const table = tableMap[type];
+
+        console.log(amount);
+
+        const res = await pool.query(
+          `UPDATE ${table} SET available_amount = $1 WHERE LOWER(name) = LOWER($2) RETURNING id, name, available_amount`,
+          [amount, name]
+        );
+        if (res.rowCount === 0) {
+          throw new Error(`Dish with name '${name}' not found`);
+        }
+
+        return res.rows[0];
+      } catch (err) {
+        this.logger.error('Error updating amount:', err);
+        throw err;
       }
     }
   }

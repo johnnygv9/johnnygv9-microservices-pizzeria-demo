@@ -31,7 +31,7 @@ broker.createService({
 
   actions: {
 
-    get_order(ctx) {
+    getOrder(ctx) {
       const { id } = ctx.params;
       const order = orders.find(order => order.id === id);
       console.log("Fetching order for id:", id, "->", order);
@@ -39,7 +39,7 @@ broker.createService({
       },
 
     // Bestellung anlegen oder aktualisieren
-    update_order(ctx) {
+    updateOrder(ctx) {
       const { id, data } = ctx.params;
       console.log("fetching order for id:" + id);
       if (!orders.find(order => order.id === id)) {
@@ -52,7 +52,7 @@ broker.createService({
     },
 
     // Bestellung löschen
-    delete_order(ctx) {
+    deleteOrder(ctx) {
       const { id } = ctx.params;
         if (!orders[id]) {
           throw new Error(`Order with ID ${id} not found`);
@@ -63,7 +63,7 @@ broker.createService({
     },
 
     // Bestellung abschließen
-    finish_order(ctx) {
+    finishOrder(ctx) {
         const { id } = ctx.params;
         if (!orders[id]) {
           throw new Error(`Order with ID ${id} not found`);

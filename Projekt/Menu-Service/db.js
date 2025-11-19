@@ -6,10 +6,23 @@ const pool = new Pool({
   database: process.env.PGDATABASE || process.env.POSTGRES_DB || 'menu_db',
   user: process.env.PGUSER || process.env.POSTGRES_USER,
   password: process.env.PGPASSWORD || process.env.POSTGRES_PASSWORD,
+  // Pool sizing - tune these with env vars if needed
+  max: process.env.PG_POOL_MAX ? Number(process.env.PG_POOL_MAX) : 20,
+  idleTimeoutMillis: process.env.PG_IDLE_TIMEOUT ? Number(process.env.PG_IDLE_TIMEOUT) : 30000,
+  connectionTimeoutMillis: process.env.PG_CONN_TIMEOUT ? Number(process.env.PG_CONN_TIMEOUT) : 2000,
+});
+
+pool.on('error', (err) => {
+  console.error('Unexpected error on idle Postgres client', err);
 });
 
 export async function query(text, params) {
   return pool.query(text, params);
+}
+
+export async function getActiveConnectionCount() {
+  const res = await pool.query("SELECT count(*)::int AS cnt FROM pg_stat_activity WHERE datname = current_database();");
+  return res.rows[0] ? Number(res.rows[0].cnt) : 0;
 }
 
 export async function ensureSchema() {
