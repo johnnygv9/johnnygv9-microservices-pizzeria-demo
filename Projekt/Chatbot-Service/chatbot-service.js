@@ -1,4 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
+import { Errors } from "moleculer";
+
+const { MoleculerRetryableError } = Errors;
+const ERR_EXTERNAL_SERVICE = "ERR_EXTERNAL_SERVICE";
+const ERR_PARSING = "ERR_PARSING";
 
 // Simulate latency for testing purposes
 const simulateLatency = false;
@@ -37,7 +42,7 @@ function safeParseJSON(text) {
     return JSON.parse(cleaned);
   } catch (err) {
     console.error("JSON parse error:", err);
-    return { message: "Entschuldigung, ich konnte das gerade nicht verstehen." };
+    throw new MoleculerRetryableError("Failed to parse JSON from chatbot response", 500, ERR_PARSING);
   }
 }
 
@@ -136,6 +141,13 @@ export const actions = {
         const { message, sessionID } = ctx.params;
         // for load balancing test - print the sessionID
         console.log(`Received message from ClientID: ${sessionID}; message: ${message}`);
+
+        // Simulate a Retryable Error for testing purposes
+        // counter++;
+        // if (counter % 3 === 0) {
+        //     safeParseJSON("This will cause a JSON parse error");
+        // }
+
         
         // Get menu contents
         const contextItems = await fetchContext(ctx.broker, sessionID);
@@ -150,7 +162,6 @@ export const actions = {
         let response;
 
         // Catch Gemini API errors and log then.
-        //  Future plan: throw RetryableError for Moleculer to retry
         try {
             response = await chat.sendMessage({
                 message: `${message} 
@@ -158,14 +169,9 @@ export const actions = {
             });
         } catch (error) {
             console.error("Error communicating with Gemini API:", error);
-            return { message: "Entschuldigung, im Moment gibt es ein Problem mit dem Chatbot-Service." };
+            throw new MoleculerRetryableError("Failed to communicate with Gemini API", 500, ERR_EXTERNAL_SERVICE);
         }
 
-        console.log(response);
-        // if (response.status !== "success") {
-        //     console.error("Error from Gemini API:", response);
-        //     return { message: "Entschuldigung, im Moment gibt es ein Problem mit dem Chatbot-Service." };
-        // }
 
         const json = safeParseJSON(response.text);
         const answer = json.message;
@@ -175,11 +181,6 @@ export const actions = {
         // console.log("Chatbot response:", json);
         await cartOperations(sessionID, toAdd, toDelete, orderConfirmed, ctx.broker);
 
-        // Simulate latency for load testing
-        // if (counter % 3 === 0) {
-        //     await sleep(3000);
-        // }
-        // counter++;
         return answer;
     },
 };

@@ -5,12 +5,31 @@ import ApiService from "moleculer-web";
 
 const broker = new ServiceBroker({
   nodeID: process.env.SERVICE_NAME || "api-gateway",
-  requestTimeout: 30 * 1000, // given in milliseconds
-  // To enable load balancing between multiple instances and define strategy
+  transporter: "TCP",
+  // Maximum time to wait for response from other services
   registry: {
     strategy: "RoundRobin"
   },
-  transporter: "TCP",
+  // Maximum time to wait for response from other services
+  requestTimeout: 30 * 1000, // given in milliseconds
+  // Enable retries for failed requests with RetryableErrors (need to throw MoleculerRetryableError in services)
+  retryPolicy: {
+    enabled: true,
+    retries: 3,     // Number of retries
+    delay: 200,
+    maxDelay: 2000,
+    factor: 2,
+    check: err => err && !!err.retryable
+  },
+  // Enable Circuit Breaker to stop requests to failing services, give them time to recover
+  circuitBreaker: {
+    enabled: true,
+    threshold: 0.5,  // Threshold value. 0.5 means that 50% should be failed for tripping.
+    minRequestCount: 20,  // Minimum request count before CB can trip.
+    windowTime: 60, // in seconds
+    halfOpenTime: 5 * 1000, // in milliseconds
+    check: err => err && err.code >= 500
+  },
   logger: {
     type: "Console",
     options: {

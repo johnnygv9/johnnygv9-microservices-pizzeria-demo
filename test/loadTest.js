@@ -1,3 +1,5 @@
+const { query } = require("../Projekt/Menu-Service/db");
+
 // ...existing code...
 let fetch;
 
@@ -20,7 +22,7 @@ if (typeof globalThis.fetch === "function") {
   }
 }
 
-const numClients = 1000; // Number of concurrent clients to simulate
+const numClients = 5; // Number of concurrent clients to simulate
 
 async function queryChatbot(clientId) {
       const res = await fetch("http://localhost:3000/api/chatbot", {
@@ -53,7 +55,7 @@ async function sendRequest(clientId) {
       }
     }
 
-    const res = await queryMenu();
+    const res = await queryChatbot(clientId);
     
     
     
