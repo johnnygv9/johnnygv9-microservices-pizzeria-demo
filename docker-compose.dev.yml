@@ -1,0 +1,62 @@
+services:
+  api-gateway:
+    volumes:
+      - ./API-Gateway:/app
+      - /app/node_modules
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
+  nats:
+    image: nats:2.12.2-alpine3.22
+    ports:
+      - "4222:4222"
+  chatbot-service1:
+    # Instead of rebuild → use volume mount
+    volumes:
+      - ./Chatbot-Service:/app
+      - /app/node_modules
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+  menu-service:
+    volumes:
+      - ./Menu-Service:/app
+      - /app/node_modules
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - MENU_RESEED_STOCK=false
+  order-service1:
+    user: "0:0"
+    volumes:
+      - ./Order-Service:/app
+      - /app/node_modules
+      - order-db-data:/data
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - NODEID=order-service-1
+      - ORDER_DB_PATH=/data/orders.db
+  order-service2:
+    user: "0:0"
+    volumes:
+      - ./Order-Service:/app
+      - /app/node_modules
+      - order-db-data:/data
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - NODEID=order-service-2
+      - ORDER_DB_PATH=/data/orders.db
+  order-service3:
+    user: "0:0"
+    volumes:
+      - ./Order-Service:/app
+      - /app/node_modules
+      - order-db-data:/data
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+      - NODEID=order-service-3
+      - ORDER_DB_PATH=/data/orders.db

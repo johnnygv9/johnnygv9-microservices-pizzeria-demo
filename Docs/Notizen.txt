@@ -1,0 +1,36 @@
+	• Grundlage des Projekts (Chatbot) - Benjamin
+		○ Einführung 
+		○ Projekt Aufbau alt vs Aufbau neu
+	• Architektur-Übersicht und Beschreibung - Johannes / Marc
+		○ Service Erstellung (Code Beispiel)
+		○ API-Gateway
+		○ Kurze Beschreibung zu jedem Service
+			§ Funktion
+			§ Code-Beispiel
+	• Warum Moleculer? - Hadil
+		○ Vergleich zu anderen Frameworks 
+		○ Warum haben wir kein Kubernetes?
+	• REPO Struktur - Marc
+		○ Git
+		○ Mono und Poly-REPO (allgemein)
+	• Kommunikation der Services untereinander 
+		○ Draw IO - Benjamin/Johannes
+	• Debugging und Fehlersuche - Johannes/Marc
+		○ Tracing 
+		○ Erläuterung zur Fehlersuche und Ausgabe
+		○ Wie ist man vorgegangen beim Debugging
+		○ Docker Desktop (logs)
+	• Testing - Johannes/Marc
+		○ Load-Tests 
+		○ Ausblick für weitere Tests
+		○ Monitoring mit UI (Jaeger)
+	• Best Practice bzw. wissenschaftliche Grundlage zum Wechsel von Monolith zu Microservices - Benjamin
+		○ DDD oder Continues Delivery
+	• Fazit und Ausblick - Benjamin
+		○ Mögliche weitere Features
+			§ Kubernetes Cluster
+			§ Load-Balancing
+			§ Deployments
+	
+		
+		
