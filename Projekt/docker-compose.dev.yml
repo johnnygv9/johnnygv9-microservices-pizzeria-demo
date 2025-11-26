@@ -12,31 +12,22 @@ services:
       - ./Chatbot-Service:/app
       - /app/node_modules
     command: npm run dev
-    env_file:
-      - ./Chatbot-Service/.env
     environment:
       - NODE_ENV=development
-      - NODEID=chatbot-service-1
   chatbot-service2:
     volumes:
       - ./Chatbot-Service:/app
       - /app/node_modules
     command: npm run dev
-    env_file:
-      - ./Chatbot-Service/.env
     environment:
       - NODE_ENV=development
-      - NODEID=chatbot-service-2
   chatbot-service3:
     volumes:
       - ./Chatbot-Service:/app
       - /app/node_modules
     command: npm run dev
-    env_file:
-      - ./Chatbot-Service/.env
     environment:
       - NODE_ENV=development
-      - NODEID=chatbot-service-3
   menu-service:
     volumes:
       - ./Menu-Service:/app
@@ -44,9 +35,6 @@ services:
     command: npm run dev
     environment:
       - NODE_ENV=development
-      - POSTGRES_DB=menu_db
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-postgres}"
   order-service:
     volumes:
       - ./Order-Service:/app
