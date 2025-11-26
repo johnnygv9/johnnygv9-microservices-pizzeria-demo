@@ -1,6 +1,3 @@
-const { query } = require("../Projekt/Menu-Service/db");
-
-// ...existing code...
 let fetch;
 
 if (typeof globalThis.fetch === "function") {
@@ -22,7 +19,7 @@ if (typeof globalThis.fetch === "function") {
   }
 }
 
-const numClients = 50; // Number of concurrent clients to simulate
+const numClients = 500; // Number of concurrent clients to simulate
 
 async function queryChatbot(clientId) {
       const res = await fetch("http://localhost:3000/api/chatbot", {
@@ -56,6 +53,7 @@ async function sendRequest(clientId) {
     }
 
     const res = await queryChatbot(clientId);
+    // const res = await queryMenu();
     
     
     
@@ -100,11 +98,14 @@ async function runLoadTest() {
   const failed = results.length - success;
   const duration = (Date.now() - time) / 1000;
   console.log(`Completed ${results.length} requests in ${duration} seconds: ${success} succeeded, ${failed} failed`);
-  // you can also inspect `results` for per-client details
+  // you can also inspect results for per-client details
   // console.log(results);
 }
 
 // async function runLoadTest() {
+//   let correctResponses = 0;
+//   let failedResponses = 0;
+//   const startTime = Date.now();
 //   let correctResponses = 0;
 //   let failedResponses = 0;
 //   const startTime = Date.now();
@@ -123,6 +124,19 @@ async function runLoadTest() {
 //   console.log(`Successful responses: ${correctResponses}`);
 //   console.log(`Failed responses: ${failedResponses}`);
 // }
+//     const result = await sendRequest(i);
+//     if (result.ok) {
+//       correctResponses++;
+//       console.log("SUCCESS");
+//     } else {
+//       failedResponses++;
+//       console.log("FAILURE");
+//     }
+//   }
+//   const endTime = Date.now();
+//   console.log(`Load test completed in ${(endTime - startTime) / 1000} seconds.`);
+//   console.log(`Successful responses: ${correctResponses}`);
+//   console.log(`Failed responses: ${failedResponses}`);
+// }
 
 runLoadTest();
-// ...existing code...

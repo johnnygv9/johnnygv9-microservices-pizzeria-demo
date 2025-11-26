@@ -1,12 +1,12 @@
 import { Pool } from "pg";
 
+// Create a Postgres connection pool using environment variables or defaults
 const pool = new Pool({
   host: process.env.PGHOST || 'menu-db',
   port: process.env.PGPORT ? Number(process.env.PGPORT) : 5432,
   database: process.env.PGDATABASE || process.env.POSTGRES_DB || 'menu_db',
   user: process.env.PGUSER || process.env.POSTGRES_USER,
   password: process.env.PGPASSWORD || process.env.POSTGRES_PASSWORD,
-  // Pool sizing - tune these with env vars if needed
   max: process.env.PG_POOL_MAX ? Number(process.env.PG_POOL_MAX) : 20,
   idleTimeoutMillis: process.env.PG_IDLE_TIMEOUT ? Number(process.env.PG_IDLE_TIMEOUT) : 30000,
   connectionTimeoutMillis: process.env.PG_CONN_TIMEOUT ? Number(process.env.PG_CONN_TIMEOUT) : 2000,

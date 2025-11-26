@@ -68,7 +68,7 @@ broker.createService({
           available_amount: d.available_amount
         }));
 
-        // Dishes: aggregate ingredients and allergens, include dish type
+        // Dishes: aggregate ingredients and allergens, including dish type
         const dishesSql = `
           SELECT d.id, d.name AS item, dt.name AS type,
                  ARRAY_REMOVE(ARRAY_AGG(DISTINCT i.name), NULL) AS ingredients,
@@ -100,6 +100,7 @@ broker.createService({
       }
     },
 
+    // Update available amount for a drink or dish
     async updateAmount(ctx) {
       const { type, name, amount } = ctx.params;
       try {
@@ -132,6 +133,8 @@ broker.createService({
     }
   }
 });
+
+// Seed menu data from menu.json into database
 async function seedMenu() {
   try {
     await ensureSchema();
