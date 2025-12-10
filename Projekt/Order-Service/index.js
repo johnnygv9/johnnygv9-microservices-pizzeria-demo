@@ -2,7 +2,7 @@ import { ServiceBroker } from "moleculer";
 
 const broker = new ServiceBroker({
   nodeID: process.env.SERVICE_NAME || "order-service",
-  transporter: "TCP",
+  transporter: "nats://nats:4222",
   logger: true,
   tracing: {
     enabled: true,

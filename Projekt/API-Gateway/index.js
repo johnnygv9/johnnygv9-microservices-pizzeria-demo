@@ -5,7 +5,7 @@ import ApiService from "moleculer-web";
 
 const broker = new ServiceBroker({
   nodeID: process.env.SERVICE_NAME || "api-gateway",
-  transporter: "TCP",
+  transporter: "nats://nats:4222",
   // Maximum time to wait for response from other services
   registry: {
     strategy: "RoundRobin"

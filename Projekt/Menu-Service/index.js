@@ -9,7 +9,7 @@ const __dirname = dirname(__filename);
 
 const broker = new ServiceBroker({
   nodeID: process.env.SERVICE_NAME || "menu-service",
-  transporter: "TCP", // given in milliseconds
+  transporter: "nats://nats:4222", // given in milliseconds
   logger: {
     type: "Console",
     options: {

@@ -19,6 +19,10 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
+  nats:
+    image: nats:2.12.2-alpine3.22
+    ports:
+      - "4222:4222"
   chatbot-service1:
     build:
       context: ./Chatbot-Service

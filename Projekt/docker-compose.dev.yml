@@ -6,6 +6,10 @@ services:
     command: npm run dev
     environment:
       - NODE_ENV=development
+  nats:
+    image: nats:2.12.2-alpine3.22
+    ports:
+      - "4222:4222"
   chatbot-service1:
     # Instead of rebuild → use volume mount
     volumes:
