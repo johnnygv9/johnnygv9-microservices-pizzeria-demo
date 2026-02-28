@@ -27,13 +27,13 @@ const broker = new ServiceBroker({
     threshold: 0.5,  // Threshold value. 0.5 means that 50% should be failed for tripping.
     minRequestCount: 20,  // Minimum request count before CB can trip.
     windowTime: 60, // in seconds
-    halfOpenTime: 5 * 1000, // in milliseconds
+    halfOpenTime: 10 * 1000, // in milliseconds
     check: err => err && err.code >= 500
   },
   logger: {
     type: "Console",
     options: {
-      level: "info",   // or "trace, debug"
+      level: "debug",   // or "trace, debug"
       colors: true,
       moduleColors: true,
       formatter: "full", // "short" | "json"

@@ -22,7 +22,7 @@ if (typeof globalThis.fetch === "function") {
   }
 }
 
-const numClients = 5; // Number of concurrent clients to simulate
+const numClients = 50; // Number of concurrent clients to simulate
 
 async function queryChatbot(clientId) {
       const res = await fetch("http://localhost:3000/api/chatbot", {
@@ -85,42 +85,44 @@ async function sendRequest(clientId) {
   }
 }
 
-// async function runLoadTest() {
-//   const promises = [];
-//   for (let i = 0; i < numClients; i++) {
-//     promises.push(sendRequest(i));
-//   }
-
-//   // all requests will resolve to success/error objects; none will reject
-//   const results = await Promise.all(promises);
-
-//   // summary (optional)
-//   const success = results.filter(r => r.ok).length;
-//   const failed = results.length - success;
-//   console.log(`Completed ${results.length} requests: ${success} succeeded, ${failed} failed`);
-//   // you can also inspect `results` for per-client details
-//   // console.log(results);
-// }
-
 async function runLoadTest() {
-  let correctResponses = 0;
-  let failedResponses = 0;
-  const startTime = Date.now();
+  const time = Date.now();
+  const promises = [];
   for (let i = 0; i < numClients; i++) {
-    const result = await sendRequest(i);
-    if (result.ok) {
-      correctResponses++;
-      console.log("SUCCESS");
-    } else {
-      failedResponses++;
-      console.log("FAILURE");
-    }
+    promises.push(sendRequest(i));
   }
-  const endTime = Date.now();
-  console.log(`Load test completed in ${(endTime - startTime) / 1000} seconds.`);
-  console.log(`Successful responses: ${correctResponses}`);
-  console.log(`Failed responses: ${failedResponses}`);
+
+  // all requests will resolve to success/error objects; none will reject
+  const results = await Promise.all(promises);
+
+  // summary (optional)
+  const success = results.filter(r => r.ok).length;
+  const failed = results.length - success;
+  const duration = (Date.now() - time) / 1000;
+  console.log(`Completed ${results.length} requests in ${duration} seconds: ${success} succeeded, ${failed} failed`);
+  // you can also inspect `results` for per-client details
+  // console.log(results);
 }
+
+// async function runLoadTest() {
+//   let correctResponses = 0;
+//   let failedResponses = 0;
+//   const startTime = Date.now();
+//   for (let i = 0; i < numClients; i++) {
+//     const result = await sendRequest(i);
+//     if (result.ok) {
+//       correctResponses++;
+//       console.log("SUCCESS");
+//     } else {
+//       failedResponses++;
+//       console.log("FAILURE");
+//     }
+//   }
+//   const endTime = Date.now();
+//   console.log(`Load test completed in ${(endTime - startTime) / 1000} seconds.`);
+//   console.log(`Successful responses: ${correctResponses}`);
+//   console.log(`Failed responses: ${failedResponses}`);
+// }
 
 runLoadTest();
 // ...existing code...
