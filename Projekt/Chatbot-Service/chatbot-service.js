@@ -22,7 +22,7 @@ const chatBotFirstResponse = `{
   "toAdd": [],
   "toDelete": [],
   "orderConfirmed": "false",
-  "message": "Alles klar, ich bin in allen Sprachen verfügbar!"
+  "message": "Alright, I'll advise customers in all languages!"
 }`;
 
 
@@ -48,17 +48,17 @@ function safeParseJSON(text) {
 
 // Create a new chat with initial context
 function createChat(contextItems) {
-    const contextWithMenu = `Agiere bitte als Chatbot für Luigi's Pizza & Pastaria. Benutze diesen Kontext: 
+    const contextWithMenu = `Act as a chatbot for Luigi's Pizzeria. The customer will send you messages with their order requests, and you will respond with a JSON object that indicates what items they want to add or delete from their order, as well as the current status of the order.: 
                                 ${contextItems}
-                                Antworte in diesem JSON Format: 
+                                Answer in this JSON Format: 
                                 {
                                     "toAdd": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_ADD_TO_ORDER" + quantity: NUMBER_OF_ITEMS,
                                     "toDelete": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_DELETE_FROM_ORDER" + quantity: NUMBER_OF_ITEMS,
                                     "orderConfirmed": "STATUS_OF_THE_ORDER",
                                     "message": ""
                                 }
-                                und filtere was der Kunde zur Bestellung hinzufügen, bzw entfernen möchte. 
-                                Schreibe das JSON Object aus dem menu in "toAdd:", oder "toDelete", mit zusätzlicher Angabe der Menge (quantity) - in From eines neuen key value pair.`;
+                                and filter what the customer wants to add or delete from their order. 
+                                Write the JSON object from the menu in "toAdd:", or "toDelete", with an additional quantity (quantity) - in the form of a new key value pair.`;
     
     return genai.chats.create({
         model: "gemini-2.5-flash",
@@ -92,11 +92,11 @@ async function getCartContents(broker, sessionID) {
     // console.log("Fetching cart contents for ID:", id);
     try {
         // Call the order service through Moleculer broker
-        cartContents = await broker.call("order-service.get_order", {id});
+        cartContents = await broker.call("order-service.getOrder", {id});
     } catch (error) {
         console.error("Error fetching cart contents:", error);
         // Fallback to hardcoded cart content
-        cartContents = `Es scheint leider ein Problem mit dem Bestell-Service zu geben. Bitte versuche es später erneut.`;
+        cartContents = `It seems there is an issue with the Order Service. Please try again later.`;
     }
 
     return cartContents;
@@ -111,7 +111,7 @@ async function getMenuContents(broker) {
     } catch (error) {
         console.error("Error fetching menu:", error);
         // Fallback to hardcoded menu
-        menuContents = `Es scheint leider ein Problem mit dem Menü-Service zu geben. Bitte versuche es später erneut.`;
+        menuContents = `It seems there is an issue with the Menu Service. Please try again later.`;
     }
     
     return menuContents;
@@ -121,17 +121,17 @@ async function cartOperations(sessionID, toAdd, toDelete, orderConfirmed, broker
     const id = sessionID;
     if (toAdd && toAdd.length > 0) {
         for (const data of toAdd) {
-            await broker.call("order-service.update_order", { id, data});
+            await broker.call("order-service.updateOrder", { id, data});
         }
     }
-    // if (toDelete && toDelete.length > 0) {
-    //     for (const item of toDelete) {
-    //         await broker.call("order-service.update_order", { id, item, operation: "delete" });
-    //     }
-    // }
-    // if (orderConfirmed) {
-    //     await broker.call("order-service.confirm_order", { id });
-    // }
+    if (toDelete && toDelete.length > 0) {
+        for (const item of toDelete) {
+            await broker.call("order-service.updateOrder", { id, item, operation: "delete" });
+        }
+    }
+    if (orderConfirmed) {
+        await broker.call("order-service.confirmOrder", { id });
+    }
 }
 
 // Moleculer service definition
@@ -141,12 +141,6 @@ export const actions = {
         const { message, sessionID } = ctx.params;
         // for load balancing test - print the sessionID
         console.log(`Received message from ClientID: ${sessionID}; message: ${message}`);
-
-        // Simulate a Retryable Error for testing purposes
-        // counter++;
-        // if (counter % 3 === 0) {
-        //     safeParseJSON("This will cause a JSON parse error");
-        // }
 
         
         // Get menu contents

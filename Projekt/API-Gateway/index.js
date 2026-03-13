@@ -77,9 +77,7 @@ broker.createService({
           "menu-service.updateAmount",
           "order-service.updateOrder",
           "order-service.getOrder",
-          "order-service.deleteOrder",
-          "order-service.finishOrder",
-          "order-service.calculate"
+          "order-service.confirmOrder",
         ],
 
         aliases: {
