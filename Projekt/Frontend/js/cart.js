@@ -77,8 +77,9 @@ function renderRow(tbody, item) {
 
 async function handleDelete(tr, item) {
   const id = localStorage.sessionID;
+  const itemToDelete = { ...item, quantity: item.quantity };
   try {
-    const updated = await post('/order', { id, data: item, operation: 'delete' });
+    const updated = await post('/order', { id, data: itemToDelete, operation: 'delete' });
     tr.remove();
     updateTotal(updated.totalInEuro);
     checkEmptyCart();
@@ -94,9 +95,10 @@ async function handleQuantityChange(tr, item, input) {
     return;
   }
   const id = localStorage.sessionID;
+  const operation = input.dataset.original > newQty ? 'delete' : 'add';
+  const updatedItem = { ...item, quantity: Math.abs(newQty - input.dataset.original) };
   try {
-    await post('/order', { id, data: item, operation: 'delete' });
-    const updated = await post('/order', { id, data: { ...item, quantity: newQty }, operation: 'add' });
+    const updated = await post('/order', { id, data: updatedItem, operation: operation });
     input.dataset.original = newQty;
     tr.querySelector('.subtotal').textContent = `\u20AC${(item.price * newQty).toFixed(2)}`;
     updateTotal(updated.totalInEuro);

@@ -75,9 +75,10 @@ broker.createService({
           "chatbot-service.getResponse",
           "menu-service.getMenu",
           "menu-service.updateAmount",
+          "menu-service.getAvailableAmount",
           "order-service.updateOrder",
           "order-service.getOrder",
-          "order-service.confirmOrder",
+          "order-service.confirmOrder"
         ],
 
         aliases: {
