@@ -3,10 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luigi's</title>
+    <title>Luigi's – Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/cart.css">
 </head>
 <body>
-    <div id="cart-container"></div>
+    <div class="cart-page">
+        <a class="back-link" href="index.html">← Back to Menu</a>
+        <h1 class="cart-title">Your Cart</h1>
+        <div id="cart-container"></div>
+    </div>
+
+    <div class="modal-overlay" id="thankyou-modal">
+        <div class="modal-box">
+            <h2>Thank you for your order!</h2>
+            <p>Your order has been confirmed. We'll have it ready for you shortly.</p>
+            <button class="modal-close-btn" id="modal-close-btn">Back to Menu</button>
+        </div>
+    </div>
+
     <script src="js/cart.js"></script>
 </body>
 </html>

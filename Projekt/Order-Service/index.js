@@ -27,13 +27,13 @@ const broker = new ServiceBroker({
   // Import and create the service
 (async () => {
   try {
-    const service = await import("./chatbot-service.js");
+    const service = await import("./order-service.js");
     broker.createService(service);
 
     await broker.start();
-    broker.logger.info("Chatbot-service started successfully!");
+    broker.logger.info("Order-service started successfully!");
   } catch (err) {
-    console.error("Error starting Chatbot-service:", err);
+    console.error("Error starting Order-service:", err);
     process.exit(1);
   }
 })();

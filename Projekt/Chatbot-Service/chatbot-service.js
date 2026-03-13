@@ -21,7 +21,6 @@ const sessions = new Map();
 const chatBotFirstResponse = `{
   "toAdd": [],
   "toDelete": [],
-  "orderConfirmed": "false",
   "message": "Alright, I'll advise customers in all languages!"
 }`;
 
@@ -95,8 +94,13 @@ async function getCartContents(broker, sessionID) {
         cartContents = await broker.call("order-service.getOrder", {id});
     } catch (error) {
         console.error("Error fetching cart contents:", error);
-        // Fallback to hardcoded cart content
-        cartContents = `It seems there is an issue with the Order Service. Please try again later.`;
+
+        // Ignore empty cart error for chatbot. If no order exists for the sessionID, we can just return an empty cart context to the chatbot, instead of throwing an error.
+        if (error.name === "NoSuchOrderError") {
+            cartContents = { id, items: [], totalInEuro: 0.0, status: "PENDING" };
+        } else {
+            cartContents = `It seems there is an issue with the Order Service. Please try again later.`;
+        }
     }
 
     return cartContents;
@@ -121,16 +125,13 @@ async function cartOperations(sessionID, toAdd, toDelete, orderConfirmed, broker
     const id = sessionID;
     if (toAdd && toAdd.length > 0) {
         for (const data of toAdd) {
-            await broker.call("order-service.updateOrder", { id, data});
+            await broker.call("order-service.updateOrder", { id, data, operation: "add" });
         }
     }
     if (toDelete && toDelete.length > 0) {
         for (const item of toDelete) {
             await broker.call("order-service.updateOrder", { id, item, operation: "delete" });
         }
-    }
-    if (orderConfirmed) {
-        await broker.call("order-service.confirmOrder", { id });
     }
 }
 
@@ -171,9 +172,8 @@ export const actions = {
         const answer = json.message;
         const toAdd = json.toAdd;;
         const toDelete = json.toDelete;
-        const orderConfirmed = json.orderConfirmed;
         // console.log("Chatbot response:", json);
-        await cartOperations(sessionID, toAdd, toDelete, orderConfirmed, ctx.broker);
+        await cartOperations(sessionID, toAdd, toDelete, ctx.broker);
 
         return answer;
     },

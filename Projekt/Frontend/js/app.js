@@ -81,7 +81,7 @@ function createCartControls(item, container) {
     const id = localStorage.sessionID;
     let res;
     try {
-       res = await post('/order', { id, data });
+       res = await post('/order', { id, data, operation: "add" });
     } catch (err) {
       console.error('Error adding to cart:', err);
       addButton.textContent = 'Error';

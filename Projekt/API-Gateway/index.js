@@ -91,6 +91,7 @@ broker.createService({
           // Order Endpoints
             "POST /order": "order-service.updateOrder",
             "POST /cart": "order-service.getOrder",
+            "POST /confirm": "order-service.confirmOrder",
 
         }
       }
