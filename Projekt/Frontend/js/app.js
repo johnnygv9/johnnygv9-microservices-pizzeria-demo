@@ -19,11 +19,21 @@ async function post(path, body){
     body: JSON.stringify(body)
   });
   console.log(res);
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`HTTP ${res.status}: ${errorText}`);
+  }
   return res.json();
 }
 
 async function get(path){
-  const res = await fetch(API_BASE + path);
+  const res = await fetch(API_BASE + path, {
+    cache: 'no-store'
+  });
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`HTTP ${res.status}: ${errorText}`);
+  }
   return res.json();
 }
 
@@ -33,6 +43,10 @@ async function put(path, body){
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`HTTP ${res.status}: ${errorText}`);
+  }
   return res.json();
 }
 
@@ -43,9 +57,11 @@ function capitalizeFirstLetter(string) {
 
 // Helper: Render allergenes footer/legend
 function createAllergenesFooter(container, allergenes) {
+  const allergenesDiv = document.createElement('div');
+  allergenesDiv.id = 'allergenes-footer';
   const header = document.createElement('h3');
   header.textContent = 'Allergene';
-  container.appendChild(header);
+
 
   const list = document.createElement('ul');
   list.classList.add('allergenes-footer');
@@ -54,7 +70,9 @@ function createAllergenesFooter(container, allergenes) {
     li.innerHTML = `<strong>${allergene}:</strong> ${allergenes[allergene]}`;
     list.appendChild(li);
   }
-  container.appendChild(list);
+  allergenesDiv.appendChild(header);
+  allergenesDiv.appendChild(list);
+  container.appendChild(allergenesDiv);
 }
 
 //  create the "Add to Cart" controls
@@ -72,72 +90,110 @@ function createCartControls(item, container) {
   addButton.textContent = 'Add';
   addButton.classList.add('add-to-cart');
 
-  addButton.addEventListener('click', async () => {
-    const qty = parseInt(quantityInput.value, 10) || 1;
-    const data = {
-        ... item, 
-        quantity: qty
-    };
-    const id = localStorage.sessionID;
-    let res;
-    try {
-       res = await post('/order', { id, data, operation: "add" });
-    } catch (err) {
-      console.error('Error adding to cart:', err);
-      addButton.textContent = 'Error';
-      setTimeout(() => (addButton.textContent = 'Add'), 1500);
-    }
+    addButton.addEventListener('click', async () => {
+      const qty = parseInt(quantityInput.value, 10) || 1;
+      const data = {
+          ... item, 
+          quantity: qty
+      };
+      const id = localStorage.sessionID;
+      let res;
+      try {
+        console.log('Adding to cart:', data);
+        res = await post('/order', { id, data, operation: "add" });
+        addButton.textContent = '✓ Added!';
+      } catch (err) {
+        console.error('Error adding to cart:', err);
+        addButton.textContent = 'Error';
+      }
 
-    console.log('Add to cart response:', res);
-    addButton.textContent = '✓ Added!';
-    addButton.disabled = true;
+      console.log('Add to cart response:', res);
 
-    try {
-      res = await post('/menu', {type: item.type, name: item.item, amount: item.available_amount - qty});
-      console.log('Menu update response:', res); 
-    } catch (err) {
-      console.error('Error updating menu:', err);
-    }
+    
+      addButton.disabled = true;
 
-    item.available_amount = res.available_amount;
-    setTimeout(() => {
-    addButton.textContent = 'Add';
-    addButton.disabled = false;
-    }, 1200)
-  });
+       try {
+        await loadMenu(); // Refresh menu to update available amounts
+      } catch (err) {
+        console.error('Error reloading menu:', err);
+      }
+
+      if (!container.classList.contains('unavailable')) {
+        setTimeout(() => {
+          addButton.textContent = 'Add';
+          addButton.disabled = false;
+        }, 1200);
+      }
+    });
+
 
   controls.appendChild(quantityInput);
   controls.appendChild(addButton);
   container.appendChild(controls);
 }
 
+function toggleCartControls(addButton, available) {
+  if (available) {
+    addButton.textContent = 'Add';
+    addButton.disabled = false;
+    return;
+  }
+  addButton.textContent = 'Unavailable';
+  addButton.disabled = true;
+}
+
+function toggleAvailableClass(element, isAvailable) {
+  const addButton = element.querySelector('.add-to-cart');
+  toggleCartControls(addButton, isAvailable);
+  if (isAvailable) {
+    element.classList.remove('unavailable');
+  } else {
+    element.classList.add('unavailable');
+  }
+}
+
+
 // Recursive renderer (unchanged except where we inject the button)
 function renderSection(data, container, title) {
-  if (title) {
-    const header = document.createElement('h2');
-    header.textContent = capitalizeFirstLetter(title);
-    container.appendChild(header);
-  }
 
   // Array → list of items
   if (Array.isArray(data)) {
-    const list = document.createElement('ul');
-    list.classList.add('menu-list');
+    let list = container.querySelector('#' + `${title}-list`);
+    if (!list) {
+      list = document.createElement('ul');
+      list.classList.add('menu-list');
+      list.id = `${title}-list`;
+
+      // Create Header for this section
+      const header = document.createElement('h2');
+      header.textContent = capitalizeFirstLetter(title);
+      container.appendChild(header);
+    }
 
     for (const item of data) {
+      const isAvailable = item.available_amount >= 1;
+      let li_item = document.getElementById(item.item.replace(/\s+/g, '-').toLowerCase());
+      
+      if (li_item) {
+        toggleAvailableClass(li_item, isAvailable);
+        continue;
+      }
+      
       const li = document.createElement('li');
       li.classList.add('menu-item');
+      li.id = item.item.replace(/\s+/g, '-').toLowerCase();
+
 
       // Item info
       li.innerHTML = `
-        <strong>${capitalizeFirstLetter(item.item)}</strong> - ${item.price.toFixed(2)} €
+        <strong>${capitalizeFirstLetter(item.item)} - ${item.price.toFixed(2)} €</strong>
         ${item.ingredients ? `<br><small>${item.ingredients.join(', ')}</small>` : ''}
         ${item.allergens ? `<br><small><em>Allergene: ${item.allergens.join(', ')}</em></small>` : ''}
       `;
 
-      // Inject cart controls
-      createCartControls(item, li);
 
+      createCartControls(item, li);
+      toggleAvailableClass(li, isAvailable);
       list.appendChild(li);
     }
 
@@ -148,10 +204,14 @@ function renderSection(data, container, title) {
   else if (typeof data === 'object' && data !== null) {
     for (const key in data) {
       if (key === 'allergenes') break;
-      const subContainer = document.createElement('div');
-      subContainer.classList.add('menu-section');
+      let subContainer = document.getElementById(key);
+      if (!subContainer) {
+        subContainer = document.createElement('div');
+        subContainer.classList.add('menu-section');
+        subContainer.id = key;
+        container.appendChild(subContainer);
+      }
       renderSection(data[key], subContainer, key);
-      container.appendChild(subContainer);
     }
   }
 }
@@ -160,7 +220,9 @@ function renderSection(data, container, title) {
 async function loadMenu() {
   const menuData = await get('/menu');
   renderSection(menuData, menuDisplay);
-  createAllergenesFooter(menuDisplay, menuData.allergenes);
+  if (!document.getElementById('allergenes-footer')) {
+    createAllergenesFooter(menuDisplay, menuData.allergenes);
+  }
 }
 
 loadMenu();
@@ -183,6 +245,7 @@ function createMessaageElement(message, fromUser) {
     div.innerHTML = `<p>${message}</p>`;
     return div;
 }
+
 
 // Handle outgoing message
 async function handleOutgoingMessage(e) {

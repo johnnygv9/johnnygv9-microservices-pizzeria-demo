@@ -40,6 +40,23 @@ header h1 {
   background-color: #7cb342;
 }
 
+/* Makes buttons not clickable and grey */
+.unavailable .menu-controls button {
+  background-color: #999999;
+  cursor: not-allowed;
+}
+
+/* Also disable input fields */
+.unavailable .menu-controls input {
+  cursor: none;
+  initial-value: 1;
+  display: none;
+}
+
+.unavailable {
+  opacity: 0.6;
+}
+
 main {
   display: flex;
   /* allow the main area to grow when content is longer than the viewport
