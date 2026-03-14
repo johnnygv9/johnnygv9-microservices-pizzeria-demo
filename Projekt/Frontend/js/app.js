@@ -254,7 +254,9 @@ async function handleOutgoingMessage(e) {
     const message = messageInput.value.trim();
     if (!message) return;
     addChatbotMessage(message, true);
+    messageInput.style.height = `15px`;
     messageInput.value = "";
+
 
     let response;
     
@@ -265,7 +267,7 @@ async function handleOutgoingMessage(e) {
      });
     
     addChatbotMessage(response, false);
-    console.log("Chatbot response:", response);
+    // console.log("Chatbot response:", response);
 }
 
 
@@ -276,6 +278,7 @@ messageInput.addEventListener("input", () => {
 });
 // Handle Enter key press for sending messages
 messageInput.addEventListener("keydown", (e) => {
+  initialInputHeight = messageInput.scrollHeight;
   const userMessage = e.target.value.trim();
   if (e.key === "Enter" && !e.shiftKey && userMessage && window.innerWidth > 768) {
     handleOutgoingMessage(e);

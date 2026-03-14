@@ -70,19 +70,18 @@ async function removeItemsFromOrder(order, items, broker) {
 export const name = "order-service";
 export const actions = {
     getOrder(ctx) {
-        console.log(orders);
         const { id } = ctx.params;
         if (!orders.find(order => order.id === id)) {
             throw NoSuchOrderError(id);
         }
         const order = orders.find(order => order.id === id);
-        console.log("Fetching order for id:", id, "->", order);
+
         return order;
     },
 
     async updateOrder(ctx) {
         const { id, data, operation} = ctx.params;
-        console.log("fetching order for id:" + id);
+        console.log(data, operation);
         if (!orders.find(order => order.id === id)) {
             createOrder(id);
         }

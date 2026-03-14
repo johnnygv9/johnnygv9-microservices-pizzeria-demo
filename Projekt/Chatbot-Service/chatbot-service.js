@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { Errors } from "moleculer";
+import { chatBotContext } from "./chatbot-context.js";
 
 const { MoleculerRetryableError } = Errors;
 const ERR_EXTERNAL_SERVICE = "ERR_EXTERNAL_SERVICE";
@@ -47,17 +48,7 @@ function safeParseJSON(text) {
 
 // Create a new chat with initial context
 function createChat(contextItems) {
-    const contextWithMenu = `Act as a chatbot for Luigi's Pizzeria. The customer will send you messages with their order requests, and you will respond with a JSON object that indicates what items they want to add or delete from their order, as well as the current status of the order.: 
-                                ${contextItems}
-                                Answer in this JSON Format: 
-                                {
-                                    "toAdd": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_ADD_TO_ORDER" + quantity: NUMBER_OF_ITEMS,
-                                    "toDelete": "ITEM_FROM_MENU_CUSTOMER_WANTS_TO_DELETE_FROM_ORDER" + quantity: NUMBER_OF_ITEMS,
-                                    "orderConfirmed": "STATUS_OF_THE_ORDER",
-                                    "message": ""
-                                }
-                                and filter what the customer wants to add or delete from their order. 
-                                Write the JSON object from the menu in "toAdd:", or "toDelete", with an additional quantity (quantity) - in the form of a new key value pair.`;
+    const contextWithMenu = chatBotContext + `\n Real-time menu and cart context: ${contextItems}`;
     
     return genai.chats.create({
         model: "gemini-2.5-flash",
@@ -93,7 +84,6 @@ async function getCartContents(broker, sessionID) {
         // Call the order service through Moleculer broker
         cartContents = await broker.call("order-service.getOrder", {id});
     } catch (error) {
-        console.error("Error fetching cart contents:", error);
 
         // Ignore empty cart error for chatbot. If no order exists for the sessionID, we can just return an empty cart context to the chatbot, instead of throwing an error.
         if (error.name === "NoSuchOrderError") {
@@ -121,7 +111,7 @@ async function getMenuContents(broker) {
     return menuContents;
 }
 
-async function cartOperations(sessionID, toAdd, toDelete, orderConfirmed, broker) {
+async function cartOperations(sessionID, toAdd, toDelete, broker) {
     const id = sessionID;
     if (toAdd && toAdd.length > 0) {
         for (const data of toAdd) {
@@ -129,8 +119,8 @@ async function cartOperations(sessionID, toAdd, toDelete, orderConfirmed, broker
         }
     }
     if (toDelete && toDelete.length > 0) {
-        for (const item of toDelete) {
-            await broker.call("order-service.updateOrder", { id, item, operation: "delete" });
+        for (const data of toDelete) {
+            await broker.call("order-service.updateOrder", { id, data, operation: "delete" });
         }
     }
 }
@@ -170,7 +160,7 @@ export const actions = {
 
         const json = safeParseJSON(response.text);
         const answer = json.message;
-        const toAdd = json.toAdd;;
+        const toAdd = json.toAdd;
         const toDelete = json.toDelete;
         // console.log("Chatbot response:", json);
         await cartOperations(sessionID, toAdd, toDelete, ctx.broker);
