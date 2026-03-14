@@ -3,6 +3,7 @@ const messageInput = document.querySelector(".message-input");
 const sendMessage = document.querySelector("#send-message");
 const chatbotToggler = document.querySelector("#chatbot-toggler");
 const closeChatbot = document.querySelector("#close-chatbot");
+const chatForm = document.querySelector(".chat-form");
 const menuDisplay = document.getElementById("menu");
 const cartButton = document.getElementById("cart-btn");
 
@@ -10,6 +11,19 @@ const API_BASE = 'http://localhost:3000/api';
 
 if (!localStorage.sessionID) {
   localStorage.sessionID = crypto.randomUUID();
+}
+
+const baseMessageInputHeight = messageInput.clientHeight;
+
+function syncMessageInputHeight() {
+  messageInput.style.height = "auto";
+
+  const nextHeight = messageInput.value.trim()
+    ? Math.min(messageInput.scrollHeight, 180)
+    : baseMessageInputHeight;
+
+  messageInput.style.height = `${nextHeight}px`;
+  chatForm.style.borderRadius = nextHeight > baseMessageInputHeight ? "15px" : "32px";
 }
 
 async function post(path, body){
@@ -112,18 +126,17 @@ function createCartControls(item, container) {
     
       addButton.disabled = true;
 
-       try {
+ 
+      await new Promise(resolve => setTimeout(resolve, 500));
+  
+
+      try {
         await loadMenu(); // Refresh menu to update available amounts
       } catch (err) {
         console.error('Error reloading menu:', err);
       }
 
-      if (!container.classList.contains('unavailable')) {
-        setTimeout(() => {
-          addButton.textContent = 'Add';
-          addButton.disabled = false;
-        }, 1200);
-      }
+      
     });
 
 
@@ -254,8 +267,8 @@ async function handleOutgoingMessage(e) {
     const message = messageInput.value.trim();
     if (!message) return;
     addChatbotMessage(message, true);
-    messageInput.style.height = `15px`;
     messageInput.value = "";
+    syncMessageInputHeight();
 
 
     let response;
@@ -273,17 +286,17 @@ async function handleOutgoingMessage(e) {
 
 // Adjust input field height dynamically
 messageInput.addEventListener("input", () => {
-  messageInput.style.height = `${messageInput.scrollHeight}px`;
-  document.querySelector(".chat-form").style.borderRadius = messageInput.scrollHeight > initialInputHeight ? "15px" : "32px";
+  syncMessageInputHeight();
 });
 // Handle Enter key press for sending messages
 messageInput.addEventListener("keydown", (e) => {
-  initialInputHeight = messageInput.scrollHeight;
   const userMessage = e.target.value.trim();
   if (e.key === "Enter" && !e.shiftKey && userMessage && window.innerWidth > 768) {
     handleOutgoingMessage(e);
   }
 });
+
+syncMessageInputHeight();
 
 cartButton.addEventListener("click", function() {
   window.location.href = "cart.html";  // navigates to cart.html

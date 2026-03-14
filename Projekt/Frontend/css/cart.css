@@ -144,3 +144,36 @@ h1.cart-title {
     cursor: pointer;
 }
 .modal-close-btn:hover { background-color: #7cb342; }
+
+/* === cart page color contrast polish === */
+:root {
+    --brand-red: #c24639;
+    --brand-red-dark: #a3362d;
+    --brand-green: #2f7d32;
+    --brand-green-dark: #256628;
+    --line: #e9e3dd;
+}
+
+.cart-table th { background-color: var(--brand-red-dark); }
+.cart-table td { border-bottom: 1px solid var(--line); }
+.cart-table tr:hover td { background-color: #fff7f4; }
+
+.qty-input { border-color: #d57a72; }
+.qty-input:focus { border-color: var(--brand-red-dark); }
+
+.delete-btn { background: var(--brand-red); color:#fff; }
+.delete-btn:hover { background: var(--brand-red-dark); }
+
+.cart-total,
+.modal-box h2 { color: var(--brand-red-dark); }
+
+.checkout-btn,
+.modal-close-btn {
+    background-color: var(--brand-green);
+    color: #fff;
+}
+
+.checkout-btn:hover,
+.modal-close-btn:hover {
+    background-color: var(--brand-green-dark);
+}

@@ -99,9 +99,9 @@
         }]
     },
     "allergenes": {
-    "A": "Glutenhaltiges Getreide",
-    "C": "Eier",
-    "G": "Milch/Laktose",
-    "H": "Nüsse"
+    "A": "Gluten",
+    "C": "Egg",
+    "G": "Milk/Lactose",
+    "H": "Nuts"
   }
 }
