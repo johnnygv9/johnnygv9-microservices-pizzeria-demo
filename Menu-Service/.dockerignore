@@ -1,1 +1,7 @@
 node_modules
+tests
+coverage
+.git
+.gitignore
+*.log
+*.test.js
