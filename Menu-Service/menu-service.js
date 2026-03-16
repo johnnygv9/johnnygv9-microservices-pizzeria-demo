@@ -246,7 +246,7 @@ async function linkDrinkAllergens(client, drinkId, allergens = []) {
   }
 }
 
-async function upsertDrink(client, drink) {
+async function upsertDrink(client, drink, resetStockOnSeed) {
   const name = drink.item;
   const price = Number(drink.price || 0);
   const alcohol = !!drink.alcohol;
@@ -259,12 +259,21 @@ async function upsertDrink(client, drink) {
 
   if (existingDrink.rowCount > 0) {
     const drinkId = existingDrink.rows[0].dr_id;
-    await client.query(
-      `UPDATE drinks
-       SET dr_price = $1, dr_alcohol = $2, dr_available_amount = $3, dr_updated_at = now()
-       WHERE dr_id = $4`,
-      [price, alcohol, available, drinkId]
-    );
+    if (resetStockOnSeed) {
+      await client.query(
+        `UPDATE drinks
+         SET dr_price = $1, dr_alcohol = $2, dr_available_amount = $3, dr_updated_at = now()
+         WHERE dr_id = $4`,
+        [price, alcohol, available, drinkId]
+      );
+    } else {
+      await client.query(
+        `UPDATE drinks
+         SET dr_price = $1, dr_alcohol = $2, dr_updated_at = now()
+         WHERE dr_id = $3`,
+        [price, alcohol, drinkId]
+      );
+    }
     return drinkId;
   }
 
@@ -278,9 +287,9 @@ async function upsertDrink(client, drink) {
   return insertResult.rows[0].dr_id;
 }
 
-async function seedDrinks(client, drinks = []) {
+async function seedDrinks(client, drinks = [], resetStockOnSeed = false) {
   for (const drink of drinks) {
-    const drinkId = await upsertDrink(client, drink);
+    const drinkId = await upsertDrink(client, drink, resetStockOnSeed);
     await linkDrinkAllergens(client, drinkId, drink.allergens);
   }
 }
@@ -311,7 +320,7 @@ async function linkDishAllergens(client, dishId, allergens = []) {
   }
 }
 
-async function upsertDish(client, dish, dishTypeId) {
+async function upsertDish(client, dish, dishTypeId, resetStockOnSeed) {
   const name = dish.item;
   const price = Number(dish.price || 0);
   const available = dish.available_amount ?? 10;
@@ -323,12 +332,21 @@ async function upsertDish(client, dish, dishTypeId) {
 
   if (existingDish.rowCount > 0) {
     const dishId = existingDish.rows[0].di_id;
-    await client.query(
-      `UPDATE dishes
-       SET di_price = $1, di_type_id = $2, di_available_amount = $3, di_updated_at = now()
-       WHERE di_id = $4`,
-      [price, dishTypeId, available, dishId]
-    );
+    if (resetStockOnSeed) {
+      await client.query(
+        `UPDATE dishes
+         SET di_price = $1, di_type_id = $2, di_available_amount = $3, di_updated_at = now()
+         WHERE di_id = $4`,
+        [price, dishTypeId, available, dishId]
+      );
+    } else {
+      await client.query(
+        `UPDATE dishes
+         SET di_price = $1, di_type_id = $2, di_updated_at = now()
+         WHERE di_id = $3`,
+        [price, dishTypeId, dishId]
+      );
+    }
     return dishId;
   }
 
@@ -342,7 +360,7 @@ async function upsertDish(client, dish, dishTypeId) {
   return insertResult.rows[0].di_id;
 }
 
-async function seedDishes(client, dishesByCategory, dishTypeIdByName) {
+async function seedDishes(client, dishesByCategory, dishTypeIdByName, resetStockOnSeed = false) {
   for (const [category, dishes] of Object.entries(dishesByCategory)) {
     if (!Array.isArray(dishes)) {
       continue;
@@ -350,7 +368,7 @@ async function seedDishes(client, dishesByCategory, dishTypeIdByName) {
 
     const dishTypeId = dishTypeIdByName.get(category) || null;
     for (const dish of dishes) {
-      const dishId = await upsertDish(client, dish, dishTypeId);
+      const dishId = await upsertDish(client, dish, dishTypeId, resetStockOnSeed);
       await linkDishIngredients(client, dishId, dish.ingredients);
       await linkDishAllergens(client, dishId, dish.allergens);
     }
@@ -359,6 +377,7 @@ async function seedDishes(client, dishesByCategory, dishTypeIdByName) {
 
 async function seedMenu() {
   await ensureSchema();
+  const resetStockOnSeed = String(process.env.MENU_RESEED_STOCK || "false").toLowerCase() === "true";
   const menu = readMenuFile();
   const client = await pool.connect();
 
@@ -366,8 +385,8 @@ async function seedMenu() {
     await client.query("BEGIN");
     await upsertAllergens(client, menu.allergenes || {});
     const dishTypeIdByName = await upsertDishTypes(client, menu.dishes || {});
-    await seedDrinks(client, menu.drinks || []);
-    await seedDishes(client, menu.dishes || {}, dishTypeIdByName);
+    await seedDrinks(client, menu.drinks || [], resetStockOnSeed);
+    await seedDishes(client, menu.dishes || {}, dishTypeIdByName, resetStockOnSeed);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

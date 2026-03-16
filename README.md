@@ -29,7 +29,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 
 ### Base (no dev override)
 ```bash
-docker compose -d --build
+docker compose up -d --build
 ```
 
 ## Endpoints
@@ -65,6 +65,7 @@ Example values: `.env.example`.
 ## Demo Trade-offs (Intentional)
 - Chatbot session context is stored in-memory per chatbot instance.
 - Order-service replicas share one SQLite file for demo simplicity and round-robin visibility.
+- Menu startup reseeding preserves DB stock by default (`MENU_RESEED_STOCK=false`); explicit reset can be enabled with `MENU_RESEED_STOCK=true`.
 - Full saga/outbox orchestration is not implemented in this demo scope.
 
 ## Additional Docs

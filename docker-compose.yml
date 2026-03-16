@@ -52,6 +52,7 @@ services:
       - PGUSER=postgres
       - PGPASSWORD=${POSTGRES_PASSWORD:-postgres}
       - NODE_ENV=production
+      - MENU_RESEED_STOCK=false
     depends_on:
       menu-db:
         condition: service_healthy

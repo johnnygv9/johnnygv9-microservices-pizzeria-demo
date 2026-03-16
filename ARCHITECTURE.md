@@ -2,14 +2,14 @@
 
 ## Overview
 This project is a Moleculer-based microservice demo for a pizzeria ordering flow.
-It is designed as a student portfolio project to demonstrate service boundaries, broker-based communication, Docker orchestration, and resilience patterns.
+It is designed as a student project to demonstrate service boundaries, broker-based communication, Docker orchestration, and resilience patterns.
 
 ## Topology
 - Frontend: static HTML/JS UI
 - API Gateway (`moleculer-web`): REST entrypoint at `/api`
-- Chatbot-Service (3 replicas): natural-language order assistant backed by Gemini
-- Menu-Service (1 replica): source of truth for menu and stock (PostgreSQL)
-- Order-Service (3 replicas): order lifecycle and order storage (SQLite file)
+- Chatbot-Service: natural-language order assistant backed by Gemini
+- Menu-Service: source of truth for menu and stock (PostgreSQL)
+- Order-Service: order lifecycle and order storage (SQLite file)
 - NATS: Moleculer transporter
 - Jaeger: distributed tracing UI
 
@@ -17,6 +17,8 @@ It is designed as a student portfolio project to demonstrate service boundaries,
 - `api-gateway`
   - Exposes public HTTP endpoints.
   - Routes requests to internal Moleculer actions.
+  - enforces CORS
+  - Resilience features
 - `menu-service`
   - Returns menu data.
   - Owns stock consistency via atomic actions:
@@ -38,6 +40,8 @@ It is designed as a student portfolio project to demonstrate service boundaries,
 
 ## Consistency Approach (Demo Scope)
 - Menu stock updates are atomic in PostgreSQL (`reserveStock`/`releaseStock`).
+- Menu startup seeding does not reset existing stock amounts by default.
+  - Reset behavior is opt-in via `MENU_RESEED_STOCK=true`.
 - Order updates use local compensation:
   - if order persistence fails after reserve, it attempts `releaseStock`.
   - if order persistence fails after release, it attempts `reserveStock`.

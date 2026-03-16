@@ -1,7 +1,7 @@
 # Setup & Troubleshooting
 
 ## Prerequisites
-- Docker Desktop (Compose v2)
+- Docker 
 - (Optional) Node.js if you run services outside containers
 - Gemini API key for Chatbot-Service
 
@@ -16,6 +16,14 @@ Optional root `.env` for database password override:
 POSTGRES_PASSWORD=postgres
 ```
 
+Optional root `.env` flag for menu stock reseeding behavior:
+```env
+MENU_RESEED_STOCK=false
+```
+
+- Default is `false`: on `menu-service` restart, existing stock values in PostgreSQL are preserved.
+- Set to `true` only when you explicitly want to reset stock amounts from `menu.json`.
+
 ## Run (Development)
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
@@ -23,7 +31,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 
 ## Run (Base)
 ```bash
-docker compose -f docker-compose.yml up -d --build
+docker compose up -d --build
 ```
 
 ## Useful URLs
@@ -53,3 +61,8 @@ docker compose ps
 ### Unexpected ordering behavior across replicas
 - For this demo, order-service replicas share one SQLite file for simplicity.
 - This is fine for showcasing round-robin, but not production-grade write scaling.
+
+### Stock appears to "jump" after restarting menu-service
+- By default this should not happen (`MENU_RESEED_STOCK=false`).
+- If `MENU_RESEED_STOCK=true`, startup reseeding updates available stock from `menu.json`.
+- Use `MENU_RESEED_STOCK=true` only for intentional reset scenarios.
