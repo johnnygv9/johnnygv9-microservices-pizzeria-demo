@@ -59,4 +59,4 @@ services:
     environment:
       - NODE_ENV=development
       - NODEID=order-service-3
-      - ORDER_DB_PATH=/data/orders.db
+      - ORDER_DB_PATH=/data/orders.d
