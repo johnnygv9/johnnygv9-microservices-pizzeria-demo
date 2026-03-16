@@ -19,6 +19,13 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
+      - CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
+  frontend:
+    build:
+      context: ./Frontend
+    ports:
+      - "5500:80"
+    restart: unless-stopped
   nats:
     image: nats:2.12.2-alpine3.22
     ports:
@@ -53,7 +60,7 @@ services:
       context: ./Order-Service
     user: "0:0"
     ports:
-      - "5500:5500"
+      - "5510:5500"
     environment:
       - NODE_ENV=production
       - NODEID=order-service-1
@@ -65,7 +72,7 @@ services:
       context: ./Order-Service
     user: "0:0"
     ports:
-      - "5501:5500"
+      - "5511:5500"
     environment:
       - NODE_ENV=production
       - NODEID=order-service-2
@@ -77,7 +84,7 @@ services:
       context: ./Order-Service
     user: "0:0"
     ports:
-      - "5502:5500"
+      - "5512:5500"
     environment:
       - NODE_ENV=production
       - NODEID=order-service-3

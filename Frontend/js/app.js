@@ -123,12 +123,12 @@ function createCartControls(item, container) {
 
       console.log('Add to cart response:', res);
 
-    
+  
       addButton.disabled = true;
 
  
       await new Promise(resolve => setTimeout(resolve, 500));
-  
+      quantityInput.value = 1;
 
       try {
         await loadMenu(); // Refresh menu to update available amounts

@@ -14,9 +14,9 @@ It showcases Docker Compose orchestration, Moleculer service communication over 
 ## Architecture Summary
 - `Frontend`: static UI
 - `API-Gateway`: REST entrypoint (`/api`) and action routing
-- `Chatbot-Service` (3 replicas): natural-language assistant
+- `Chatbot-Service`: natural-language assistant
 - `Menu-Service`: menu + stock authority
-- `Order-Service` (3 replicas): order state and updates
+- `Order-Service`: order state and updates
 
 Detailed architecture notes: see `ARCHITECTURE.md`.
 
@@ -29,7 +29,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 
 ### Base (no dev override)
 ```bash
-docker compose -f docker-compose.yml up -d --build
+docker compose -d --build
 ```
 
 ## Endpoints
@@ -58,13 +58,14 @@ POSTGRES_PASSWORD=postgres
 Example values: `.env.example`.
 
 ## Observability / Utilities
+- Frontend UI `http://localhost:5500`
 - Jaeger UI: `http://localhost:16686`
 - Adminer: `http://localhost:8080`
 
 ## Demo Trade-offs (Intentional)
 - Chatbot session context is stored in-memory per chatbot instance.
 - Order-service replicas share one SQLite file for demo simplicity and round-robin visibility.
-- Full saga/outbox orchestration is not implemented in this educational scope.
+- Full saga/outbox orchestration is not implemented in this demo scope.
 
 ## Additional Docs
 - `ARCHITECTURE.md`

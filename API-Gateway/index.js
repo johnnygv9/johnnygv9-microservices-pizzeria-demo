@@ -3,6 +3,11 @@ import { ServiceBroker } from "moleculer";
 // Import the API Gateway service
 import ApiService from "moleculer-web";
 
+const corsOrigins = (process.env.CORS_ORIGINS || "http://127.0.0.1:5500,http://localhost:5500")
+  .split(",")
+  .map(origin => origin.trim())
+  .filter(Boolean);
+
 const broker = new ServiceBroker({
   nodeID: process.env.SERVICE_NAME || "api-gateway",
   transporter: "nats://nats:4222",
@@ -66,7 +71,7 @@ broker.createService({
       {
         path: "/api",
         cors: {   // For Browser to not throw CORS errors
-          origin: "http://127.0.0.1:5500",                
+          origin: corsOrigins,
           methods: ["GET", "OPTIONS", "POST", "PUT", "DELETE"],
           allowedHeaders: ["*"],
         },
