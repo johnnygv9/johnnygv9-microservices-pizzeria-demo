@@ -1,7 +1,7 @@
 import { ServiceBroker } from "moleculer";
 
 const broker = new ServiceBroker({
-  nodeID: process.env.SERVICE_NAME || "order-service",
+  nodeID: process.env.NODEID || "order-service",
   transporter: "nats://nats:4222",
   logger: true,
   tracing: {
@@ -16,7 +16,7 @@ const broker = new ServiceBroker({
           options: {}
         },
         defaultTags: {
-          service: process.env.SERVICE_NAME || "order-service"
+          service: process.env.NODEID || process.env.SERVICE_NAME || "order-service"
         }
       }
     }

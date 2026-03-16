@@ -33,26 +33,6 @@ services:
     environment:
       - NODE_ENV=production
       - NODEID=chatbot-service-1
-  chatbot-service2:
-    build:
-      context: ./Chatbot-Service
-    ports:
-      - "4001:4001"
-    env_file:
-      - ./Chatbot-Service/.env
-    environment:
-      - NODE_ENV=production
-      - NODEID=chatbot-service-2
-  chatbot-service3:
-    build:
-      context: ./Chatbot-Service
-    ports:
-      - "4002:4002"
-    env_file:
-      - ./Chatbot-Service/.env
-    environment:
-      - NODE_ENV=production
-      - NODEID=chatbot-service-3
   menu-service:
     build:
       context: ./Menu-Service
@@ -68,15 +48,42 @@ services:
     depends_on:
       menu-db:
         condition: service_healthy
-  order-service:
+  order-service1:
     build:
       context: ./Order-Service
+    user: "0:0"
     ports:
       - "5500:5500"
     environment:
       - NODE_ENV=production
-    networks:
-      - molecular-net
+      - NODEID=order-service-1
+      - ORDER_DB_PATH=/data/orders.db
+    volumes:
+      - order-db-data:/data
+  order-service2:
+    build:
+      context: ./Order-Service
+    user: "0:0"
+    ports:
+      - "5501:5500"
+    environment:
+      - NODE_ENV=production
+      - NODEID=order-service-2
+      - ORDER_DB_PATH=/data/orders.db
+    volumes:
+      - order-db-data:/data
+  order-service3:
+    build:
+      context: ./Order-Service
+    user: "0:0"
+    ports:
+      - "5502:5500"
+    environment:
+      - NODE_ENV=production
+      - NODEID=order-service-3
+      - ORDER_DB_PATH=/data/orders.db
+    volumes:
+      - order-db-data:/data
   menu-db:
     image: postgres:18
     restart: unless-stopped
@@ -101,4 +108,5 @@ services:
 
 volumes:
   menu-db-data:
+  order-db-data:
     

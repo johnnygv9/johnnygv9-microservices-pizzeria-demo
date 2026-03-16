@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "better-sqlite3": "^11.8.1",
     "jaeger-client": "^3.19.0",
     "moleculer": "^0.14.35",
     "nodemon": "^3.1.11",

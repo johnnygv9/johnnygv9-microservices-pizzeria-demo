@@ -1,12 +1,18 @@
+import {
+    addOrIncreaseOrderItem,
+    decreaseOrRemoveOrderItem,
+    ensureOrder,
+    getOrder,
+    getOrderItem,
+    recalculateOrderTotal,
+    setOrderStatus
+} from "./db.js";
+
 const NoSuchOrderError = function(id) {
     const NoSuchOrderError = new Error(`Order with ID ${id} not found`);
     NoSuchOrderError.name = "NoSuchOrderError";
     return NoSuchOrderError;
 }
-
-
-// In-Memory Speicher (Example, in production use a database)
-const orders = [];
 
 const OrderStatus = {
     PENDING: "pending",
@@ -15,54 +21,83 @@ const OrderStatus = {
     DELIVERED: "delivered"
 }
 
-function createOrder(id) {
-    orders.push({ id, items: [], totalInEuro: 0.0, status: OrderStatus.PENDING });
-}
+function validateOrderItem(data) {
+    if (!data || !data.item || !data.type) {
+        throw new Error("Item payload must include 'item' and 'type'.");
+    }
 
-function calculateTotal(order) {
-    order.totalInEuro = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-}
+    if (!Number.isFinite(data.quantity) || data.quantity <= 0) {
+        throw new Error("Quantity must be a positive number.");
+    }
 
-async function addItemsToOrder(order, items, broker) {
-    for (const item of items) {
-        try {
-            const availableAmount = await broker.call("menu-service.getAvailableAmount", { type: item.type, name: item.item });
-            if (item.quantity > availableAmount) {
-                throw new Error(`Only ${availableAmount} ${item.type}(s) available for '${item.item}'.`);
-            }
-            const updatedAmount = availableAmount - item.quantity;
-            await broker.call("menu-service.updateAmount", { type: item.type, name: item.item, amount: updatedAmount });
-        } catch (error) {
-            console.error(`Error updating menu for item ${item.item}:`, error);
-            throw new Error(`It seems Item ${item.item} is not available.`);
-        }
-        let existingItem = order.items.find(i => i.item === item.item);
-        if (existingItem) {
-            existingItem.quantity += item.quantity;
-        } else {
-            order.items.push(item);
-        }
+    if (!Number.isFinite(data.price) || data.price < 0) {
+        throw new Error("Price must be a non-negative number.");
     }
 }
 
-async function removeItemsFromOrder(order, items, broker) {
-    for (const item of items) {
-        if (!order.items.find(i => i.item === item.item)) {
-            continue; // Item not in order, skip
-        }
+function ensureOrderExists(id) {
+    ensureOrder(id, OrderStatus.PENDING);
+}
+
+async function addItemToOrder(id, item, broker) {
+    validateOrderItem(item);
+
+    await broker.call("menu-service.reserveStock", {
+        type: item.type,
+        name: item.item,
+        quantity: item.quantity
+    });
+
+    try {
+        addOrIncreaseOrderItem(id, item);
+        recalculateOrderTotal(id);
+    } catch (error) {
         try {
-            const currentAmount = await broker.call("menu-service.getAvailableAmount", { type: item.type, name: item.item });
-            const updatedAmount = currentAmount + item.quantity;
-            await broker.call("menu-service.updateAmount", { type: item.type, name: item.item, amount: updatedAmount });
-        } catch (error) {
-            console.error(`Error updating menu for item ${item.item}:`, error);
-            throw new Error(`It seems Item ${item.item} is not available.`);
+            await broker.call("menu-service.releaseStock", {
+                type: item.type,
+                name: item.item,
+                quantity: item.quantity
+            });
+        } catch (compensationError) {
+            console.error(`Compensation failed while releasing stock for ${item.item}:`, compensationError);
         }
-        let entry = order.items.find(i => i.item === item.item);
-        entry.quantity -= item.quantity;
-        if (entry.quantity <= 0) {
-            order.items = order.items.filter(i => i.item !== item.item);
+
+        throw error;
+    }
+}
+
+async function removeItemFromOrder(id, item, broker) {
+    validateOrderItem(item);
+
+    const existingItem = getOrderItem(id, item.item, item.type);
+    if (!existingItem || existingItem.quantity < item.quantity) {
+        throw new Error(`Cannot remove ${item.quantity} '${item.item}'. Item is not present in the requested quantity.`);
+    }
+
+    await broker.call("menu-service.releaseStock", {
+        type: item.type,
+        name: item.item,
+        quantity: item.quantity
+    });
+
+    try {
+        const removed = decreaseOrRemoveOrderItem(id, item);
+        if (!removed) {
+            throw new Error(`Item '${item.item}' not found in order.`);
         }
+        recalculateOrderTotal(id);
+    } catch (error) {
+        try {
+            await broker.call("menu-service.reserveStock", {
+                type: item.type,
+                name: item.item,
+                quantity: item.quantity
+            });
+        } catch (compensationError) {
+            console.error(`Compensation failed while re-reserving stock for ${item.item}:`, compensationError);
+        }
+
+        throw error;
     }
 }
 
@@ -71,10 +106,10 @@ export const name = "order-service";
 export const actions = {
     getOrder(ctx) {
         const { id } = ctx.params;
-        if (!orders.find(order => order.id === id)) {
+        const order = getOrder(id);
+        if (!order) {
             throw NoSuchOrderError(id);
         }
-        const order = orders.find(order => order.id === id);
 
         return order;
     },
@@ -82,38 +117,39 @@ export const actions = {
     async updateOrder(ctx) {
         const { id, data, operation} = ctx.params;
         console.log(data, operation);
-        if (!orders.find(order => order.id === id)) {
-            createOrder(id);
-        }
-        const order = orders.find(order => order.id === id);
+
+        ensureOrderExists(id);
+        const order = getOrder(id);
+
         if (order.status !== OrderStatus.PENDING) {
             throw new Error(`Order with ID ${id} cannot be modified as it is already ${order.status}`);
         }
 
         if (operation === "delete") {
-            await removeItemsFromOrder(order, [data], ctx.broker);
+            await removeItemFromOrder(id, data, ctx.broker);
         } else if (operation === "add") {
-            await addItemsToOrder(order, [data], ctx.broker);
+            await addItemToOrder(id, data, ctx.broker);
+        } else {
+            throw new Error(`Unsupported operation '${operation}'. Use 'add' or 'delete'.`);
         }
-        calculateTotal(order);
-        console.log(orders);
-        return order;
+
+        return getOrder(id);
     },
 
     // confirm order - set status to "confirmed"
     confirmOrder(ctx) {
         const { id } = ctx.params;
-        let order;
-        try {
-            order = orders.find(order => order.id === id);
-            } catch (error) {
-               throw NoSuchOrderError(id);
-            }
+        const order = getOrder(id);
+        if (!order) {
+            throw NoSuchOrderError(id);
+        }
+
         if (order.status !== OrderStatus.PENDING) {
             throw new Error(`Order with ID ${id} cannot be confirmed as it is already ${order.status}`);
         }
-        order.status = OrderStatus.CONFIRMED;
-        return order
+
+        setOrderStatus(id, OrderStatus.CONFIRMED);
+        return getOrder(id);
     }
 
 };

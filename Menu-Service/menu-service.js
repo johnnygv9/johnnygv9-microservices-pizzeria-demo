@@ -89,24 +89,6 @@ async function fetchDishes() {
   return mapMenuItems(result.rows, "dish");
 }
 
-// fetch avaialble amount for an item by name
-async function fetchAvailableAmount(type, name) {
-  const itemConfig = resolveItemConfig(type);
-  if (!itemConfig) {
-    throw new Error("Type must be either 'drink' or a dish category");
-  }
-
-  const { table, nameColumn, amountColumn } = itemConfig;
-  const sql = `SELECT ${amountColumn} AS available_amount FROM ${table} WHERE LOWER(${nameColumn}) = LOWER($1)`;
-  const result = await query(sql, [name]);
-
-  if (result.rowCount === 0) {
-    throw new Error(`${type} with name '${name}' not found`);
-  }
-
-  return result.rows[0].available_amount;
-}
-
 function validateUpdateAmountInput(type, amount) {
   if (amount < 0) {
     throw new Error("Amount cannot be negative");
@@ -123,6 +105,60 @@ async function updateItemAmount(type, name, amount) {
   const sql = `UPDATE ${table} SET ${amountColumn} = $1 WHERE LOWER(${nameColumn}) = LOWER($2) RETURNING ${idColumn} AS id, ${nameColumn} AS name, ${amountColumn} AS available_amount`;
   const result = await pool.query(sql, [amount, name]);
 
+  if (result.rowCount === 0) {
+    throw new Error(`${type} with name '${name}' not found`);
+  }
+
+  return result.rows[0];
+}
+
+function validateQuantity(quantity) {
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    throw new Error("Quantity must be a positive number");
+  }
+}
+
+async function reserveItemStock(type, name, quantity) {
+  const itemConfig = resolveItemConfig(type);
+  if (!itemConfig) {
+    throw new Error("Type must be either 'drink' or a dish category");
+  }
+
+  validateQuantity(quantity);
+
+  const { table, idColumn, nameColumn, amountColumn } = itemConfig;
+  const sql = `
+    UPDATE ${table}
+    SET ${amountColumn} = ${amountColumn} - $1
+    WHERE LOWER(${nameColumn}) = LOWER($2) AND ${amountColumn} >= $1
+    RETURNING ${idColumn} AS id, ${nameColumn} AS name, ${amountColumn} AS available_amount
+  `;
+
+  const result = await pool.query(sql, [quantity, name]);
+  if (result.rowCount === 0) {
+    throw new Error(`Insufficient stock for '${name}'.`);
+  }
+
+  return result.rows[0];
+}
+
+async function releaseItemStock(type, name, quantity) {
+  const itemConfig = resolveItemConfig(type);
+  if (!itemConfig) {
+    throw new Error("Type must be either 'drink' or a dish category");
+  }
+
+  validateQuantity(quantity);
+
+  const { table, idColumn, nameColumn, amountColumn } = itemConfig;
+  const sql = `
+    UPDATE ${table}
+    SET ${amountColumn} = ${amountColumn} + $1
+    WHERE LOWER(${nameColumn}) = LOWER($2)
+    RETURNING ${idColumn} AS id, ${nameColumn} AS name, ${amountColumn} AS available_amount
+  `;
+
+  const result = await pool.query(sql, [quantity, name]);
   if (result.rowCount === 0) {
     throw new Error(`${type} with name '${name}' not found`);
   }
@@ -360,27 +396,38 @@ export default {
       }
     },
 
-    async updateAmount(ctx) {
+    async setStock(ctx) {
       const { type, name, amount } = ctx.params;
 
       try {
         validateUpdateAmountInput(type, amount);
         return await updateItemAmount(type, name, amount);
       } catch (error) {
-        this.logger.error("Error updating amount:", error);
+        this.logger.error("Error setting stock:", error);
         throw error;
       }
     },
-  
 
-    async getAvailableAmount(ctx) {
-        const { type, name } = ctx.params;
-        try {
-            return await fetchAvailableAmount(type, name);
-        } catch (error) {        
-            this.logger.error("Error fetching available amount:", error);
-            throw error;
-        }
+    async reserveStock(ctx) {
+      const { type, name, quantity } = ctx.params;
+
+      try {
+        return await reserveItemStock(type, name, quantity);
+      } catch (error) {
+        this.logger.error("Error reserving stock:", error);
+        throw error;
+      }
+    },
+
+    async releaseStock(ctx) {
+      const { type, name, quantity } = ctx.params;
+
+      try {
+        return await releaseItemStock(type, name, quantity);
+      } catch (error) {
+        this.logger.error("Error releasing stock:", error);
+        throw error;
+      }
     }
   },
 

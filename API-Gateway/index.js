@@ -74,8 +74,9 @@ broker.createService({
           // List of allowed actions
           "chatbot-service.getResponse",
           "menu-service.getMenu",
-          "menu-service.updateAmount",
-          "menu-service.getAvailableAmount",
+          "menu-service.setStock",
+          "menu-service.reserveStock",
+          "menu-service.releaseStock",
           "order-service.updateOrder",
           "order-service.getOrder",
           "order-service.confirmOrder"
@@ -87,7 +88,7 @@ broker.createService({
 
           // Menu Endpoints
             "GET /menu": "menu-service.getMenu",
-            "POST /menu": "menu-service.updateAmount",
+            "POST /menu": "menu-service.setStock",
 
           // Order Endpoints
             "POST /order": "order-service.updateOrder",
