@@ -27,7 +27,7 @@ function ensureOrderExists(id) {
 }
 
 async function addItemToOrder(id, item, broker) {
-    validateOrderItem(item);
+    validateOrderItem(item, { requirePrice: true });
 
     await broker.call("menu-service.reserveStock", {
         type: item.type,
@@ -54,7 +54,7 @@ async function addItemToOrder(id, item, broker) {
 }
 
 async function removeItemFromOrder(id, item, broker) {
-    validateOrderItem(item);
+    validateOrderItem(item, { requirePrice: false });
 
     const existingItem = getOrderItem(id, item.item, item.type);
     if (!existingItem || existingItem.quantity < item.quantity) {

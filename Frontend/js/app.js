@@ -243,12 +243,12 @@ loadMenu();
 // chatbot
 
 function addChatbotMessage(message, fromUser) {
-    const element = createMessaageElement(message, fromUser);
+    const element = createMessageElement(message, fromUser);
     chatBody.appendChild(element);
     chatBody.scrollTop = chatBody.scrollHeight;
 }
 
-function createMessaageElement(message, fromUser) {
+function createMessageElement(message, fromUser) {
     const div = document.createElement("div");
     if (fromUser) {
         div.classList.add("chat-message", "user-message");
@@ -257,6 +257,24 @@ function createMessaageElement(message, fromUser) {
     }
     div.innerHTML = `<p>${message}</p>`;
     return div;
+}
+
+function normalizeChatbotMessage(response) {
+  if (typeof response === "string" && response.trim().length > 0) {
+    return response;
+  }
+
+  if (response && typeof response === "object") {
+    if (typeof response.message === "string" && response.message.trim().length > 0) {
+      return response.message;
+    }
+
+    if (typeof response.answer === "string" && response.answer.trim().length > 0) {
+      return response.answer;
+    }
+  }
+
+  return "Sorry, something went wrong. Please try again later.";
 }
 
 
@@ -270,17 +288,16 @@ async function handleOutgoingMessage(e) {
     messageInput.value = "";
     syncMessageInputHeight();
 
-
     let response;
-    
-    response = await post("/chatbot", { message, sessionID })
-    .catch((error) => {
+
+    try {
+      response = await post("/chatbot", { message, sessionID });
+    } catch (error) {
       console.error("Error fetching chatbot response:", error);
-      response = "Entschuldigung, es gab ein Problem bei der Verarbeitung Ihrer Anfrage."
-     });
-    
-    addChatbotMessage(response, false);
-    // console.log("Chatbot response:", response);
+      response = "Sorry, something went wrong. Please try again later.";
+    }
+
+    addChatbotMessage(normalizeChatbotMessage(response), false);
 }
 
 

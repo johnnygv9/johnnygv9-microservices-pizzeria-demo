@@ -13,6 +13,19 @@ test("validateOrderItem accepts a valid payload", () => {
     });
 });
 
+test("validateOrderItem accepts payload without price when price is optional", () => {
+    assert.doesNotThrow(() => {
+        validateOrderItem(
+            {
+                item: "Pizza Margherita",
+                type: "dish",
+                quantity: 1
+            },
+            { requirePrice: false }
+        );
+    });
+});
+
 test("validateOrderItem rejects payload missing item/type", () => {
     assert.throws(
         () => validateOrderItem({ quantity: 1, price: 3 }),
@@ -30,6 +43,13 @@ test("validateOrderItem rejects non-positive quantity", () => {
 test("validateOrderItem rejects negative price", () => {
     assert.throws(
         () => validateOrderItem({ item: "Water", type: "drink", quantity: 1, price: -1 }),
+        /Price must be a non-negative number\./
+    );
+});
+
+test("validateOrderItem rejects payload without price when price is required", () => {
+    assert.throws(
+        () => validateOrderItem({ item: "Water", type: "drink", quantity: 1 }, { requirePrice: true }),
         /Price must be a non-negative number\./
     );
 });
