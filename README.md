@@ -1,4 +1,4 @@
-# Moderne Programmierparadigmen — Microservices Demo Portfolio
+# Microservices Restaurant Demo
 
 This repository is a student microservice demo for a pizzeria workflow.
 It showcases Docker Compose orchestration, Moleculer service communication over NATS, and a frontend + API gateway architecture.
